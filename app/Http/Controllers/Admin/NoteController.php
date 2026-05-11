@@ -6,15 +6,18 @@ use App\Http\Controllers\Controller;
 use App\Models\Note;
 use App\Models\Etudiant;
 use App\Models\Cours;
+use App\Models\AnneeAcademique;
 use Illuminate\Http\Request;
 
 class NoteController extends Controller
 {
+    // ====================== ADMIN ======================
     public function index()
     {
-        $notes = Note::with(['etudiant.user', 'cours.matiere'])
+        $notes = Note::with(['etudiant.user', 'cours.matiere', 'cours.classe'])
                      ->latest()
                      ->paginate(20);
+
         return view('admin.notes.index', compact('notes'));
     }
 
@@ -69,38 +72,69 @@ class NoteController extends Controller
                          ->with('success', 'Note supprimée avec succès.');
     }
 
+    // ====================== PROFESSEUR ======================
 
-        // Méthodes pour Professeur
+    /**
+     * Formulaire d'ajout de note pour Professeur
+     */
     public function createForProf()
     {
         $professeur = auth()->user()->professeur;
 
+        if (!$professeur) {
+            abort(403);
+        }
+
         $cours = $professeur->cours()
-                            ->with(['matiere', 'classe.etudiants.user'])
-                            ->where('annee_academique_id',
-                                \App\Models\AnneeAcademique::where('active', true)->first()?->id)
-                            ->get();
+            ->with(['matiere', 'classe.etudiants.user'])
+            ->where('annee_academique_id', AnneeAcademique::where('active', true)->first()?->id)
+            ->get();
 
         return view('professeur.notes.create', compact('cours'));
     }
 
+    /**
+     * Enregistrement de note par Professeur
+     */
     public function storeForProf(Request $request)
     {
         $request->validate([
-            'cours_id' => 'required|exists:cours,id',
+            'cours_id'    => 'required|exists:cours,id',
             'etudiant_id' => 'required|exists:etudiants,id',
-            'type' => 'required|string|max:100',
-            'note' => 'required|numeric|min:0|max:20',
+            'type'        => 'required|string|max:100',
+            'note'        => 'required|numeric|min:0|max:20',
         ]);
 
-        // Vérifier que le professeur enseigne bien ce cours
-        $cours = \App\Models\Cours::findOrFail($request->cours_id);
+        $cours = Cours::findOrFail($request->cours_id);
+
+        // Sécurité : Vérifier que le professeur enseigne bien ce cours
         if ($cours->professeur_id !== auth()->user()->professeur->id) {
-            abort(403);
+            abort(403, 'Vous ne pouvez pas ajouter de note à ce cours.');
         }
 
         Note::create($request->all());
 
         return redirect()->back()->with('success', 'Note ajoutée avec succès.');
+    }
+
+    /**
+     * Liste des notes ajoutées par le Professeur
+     */
+    public function mesNotes()
+    {
+        $professeur = auth()->user()->professeur;
+
+        if (!$professeur) {
+            abort(403);
+        }
+
+        $notes = Note::with(['etudiant.user', 'cours.matiere', 'cours.classe'])
+                     ->whereHas('cours', function($query) use ($professeur) {
+                         $query->where('professeur_id', $professeur->id);
+                     })
+                     ->latest()
+                     ->paginate(15);
+
+        return view('professeur.notes.index', compact('notes'));
     }
 }

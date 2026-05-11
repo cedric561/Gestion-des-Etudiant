@@ -63,6 +63,8 @@ Route::prefix('admin')
     });
 
 // ====================== ESPACE PROFESSEUR ======================
+
+// ====================== ESPACE PROFESSEUR ======================
 Route::prefix('professeur')
     ->middleware(['auth', 'professeur'])
     ->group(function () {
@@ -70,12 +72,26 @@ Route::prefix('professeur')
         Route::get('/dashboard', [App\Http\Controllers\Admin\ProfesseurController::class, 'dashboard'])
              ->name('professeur.dashboard');
 
+        Route::get('/mes-cours', [App\Http\Controllers\Admin\ProfesseurController::class, 'mesCours'])
+             ->name('professeur.cours.index');
+
+        Route::get('/mes-etudiants', [App\Http\Controllers\Admin\ProfesseurController::class, 'mesEtudiants'])
+             ->name('professeur.etudiants.index');
+
+        Route::get('/emploi-du-temps', [App\Http\Controllers\Admin\ProfesseurController::class, 'emploiDuTemps'])
+             ->name('professeur.emploi.index');
+
+        // Gestion des notes
         Route::get('/notes/create', [App\Http\Controllers\Admin\NoteController::class, 'createForProf'])
              ->name('professeur.notes.create');
+             
+        Route::get('/mes-notes', [App\Http\Controllers\Admin\NoteController::class, 'mesNotes'])
+            ->name('professeur.notes.index');
 
         Route::post('/notes', [App\Http\Controllers\Admin\NoteController::class, 'storeForProf'])
              ->name('professeur.notes.store');
     });
+
 
 // ====================== ESPACE ÉTUDIANT ======================
 Route::prefix('etudiant')
