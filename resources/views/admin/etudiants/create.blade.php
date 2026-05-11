@@ -21,10 +21,6 @@
                     <input type="email" name="email" class="w-full border border-gray-300 rounded-xl px-4 py-3" required>
                 </div>
 
-                <div>
-                    <label class="block text-sm font-medium mb-2">Matricule *</label>
-                    <input type="text" name="matricule" class="w-full border border-gray-300 rounded-xl px-4 py-3" required>
-                </div>
 
                 <div>
                     <label class="block text-sm font-medium mb-2">Date de naissance</label>
@@ -36,7 +32,7 @@
                     <input type="text" name="telephone" class="w-full border border-gray-300 rounded-xl px-4 py-3">
                 </div>
 
-                <div>
+                <div class="col-span-2">
                     <label class="block text-sm font-medium mb-2">Mot de passe</label>
                     <input type="password" name="password" class="w-full border border-gray-300 rounded-xl px-4 py-3">
                 </div>

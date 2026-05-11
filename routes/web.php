@@ -6,8 +6,8 @@ use App\Http\Controllers\Auth\RegisterController;
 
 // ====================== PAGE D'ACCUEIL ======================
 Route::get('/', function () {
-    return redirect('/login');
-});
+    return view('welcome');
+})->name('accueil');
 
 // ====================== AUTHENTIFICATION ======================
 Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
@@ -84,7 +84,7 @@ Route::prefix('professeur')
         // Gestion des notes
         Route::get('/notes/create', [App\Http\Controllers\Admin\NoteController::class, 'createForProf'])
              ->name('professeur.notes.create');
-             
+
         Route::get('/mes-notes', [App\Http\Controllers\Admin\NoteController::class, 'mesNotes'])
             ->name('professeur.notes.index');
 
@@ -100,4 +100,16 @@ Route::prefix('etudiant')
 
         Route::get('/dashboard', [App\Http\Controllers\Admin\EtudiantController::class, 'dashboard'])
              ->name('etudiant.dashboard');
+
+        Route::get('/mes-notes', [App\Http\Controllers\Admin\EtudiantController::class, 'mesNotes'])
+             ->name('etudiant.notes.index');
+
+        Route::get('/emploi-du-temps', [App\Http\Controllers\Admin\EtudiantController::class, 'emploiDuTemps'])
+             ->name('etudiant.emploi.index');
+
+        Route::get('/mes-matieres', [App\Http\Controllers\Admin\EtudiantController::class, 'mesMatieres'])
+             ->name('etudiant.matieres.index');
+
+        Route::get('/mes-informations', [App\Http\Controllers\Admin\EtudiantController::class, 'mesInformations'])
+             ->name('etudiant.informations');
     });

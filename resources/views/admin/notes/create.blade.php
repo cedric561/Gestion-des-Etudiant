@@ -36,9 +36,17 @@
                 </div>
 
                 <div class="col-span-2 md:col-span-1">
-                    <label class="block text-sm font-medium mb-2">Type d'évaluation *</label>
-                    <input type="text" name="type" placeholder="Ex: Examen, Devoir 1, Contrôle..."
-                           class="w-full border border-gray-300 rounded-xl px-4 py-3" required>
+                    <div>
+                    <label class="block text-sm font-medium mb-2">Type de Note *</label>
+                    <select name="type" class="w-full border border-gray-300 rounded-xl px-4 py-3" required>
+                        <option value="">-- Sélectionner un type --</option>
+                        <option value="Devoir 2">Devoir</option>
+                        <option value="Examen">Examen</option>
+                        <option value="Contrôle">Contrôle</option>
+                        <option value="Participation">Participation</option>
+                        <option value="Autre">Autre</option>
+                    </select>
+                </div>
                 </div>
 
                 <div class="col-span-2 md:col-span-1">
