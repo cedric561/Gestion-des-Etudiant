@@ -10,9 +10,17 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
     )
-    ->withMiddleware(function (Middleware $middleware): void {
-        //
+    ->withMiddleware(function (Middleware $middleware) {
+
+        // === Enregistrement de tes middlewares personnalisés ===
+        $middleware->alias([
+            'admin'          => \App\Http\Middleware\AdminMiddleware::class,
+            'professeur'     => \App\Http\Middleware\ProfesseurMiddleware::class,
+            'etudiant'       => \App\Http\Middleware\EtudiantMiddleware::class,
+            'academic_year'  => \App\Http\Middleware\AcademicYearMiddleware::class,   // ← Celui qu'on vient de créer
+        ]);
+
     })
-    ->withExceptions(function (Exceptions $exceptions): void {
+    ->withExceptions(function (Exceptions $exceptions) {
         //
     })->create();
