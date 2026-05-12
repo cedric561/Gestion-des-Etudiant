@@ -24,7 +24,6 @@
 
     <main class="flex-1 w-full">
 
-        <!-- Header -->
         <header class="bg-white/70 backdrop-blur-md shadow-sm sticky top-0 z-10 w-full">
             <div class="flex justify-between items-center px-6 py-4 w-full">
 
@@ -54,7 +53,7 @@
                 </span>
 
                 <h1 class="text-6xl font-bold text-white mt-3 font-playfair">
-                    Gérez votre établissement<br>
+                    Gérez les notes de vos étudiants
                     en toute simplicité
                 </h1>
 
@@ -89,7 +88,6 @@
                         </p>
                     </div>
 
-                    <!-- Étudiant -->
                     <div class="bg-white rounded-2xl p-8 shadow-sm hover:shadow-md transition-shadow">
                         <div class="bg-[#243f73] w-14 h-14 rounded-2xl flex items-center justify-center mb-6">
                             <i class="bi bi-book text-3xl text-white"></i>
@@ -100,7 +98,6 @@
                         </p>
                     </div>
 
-                    <!-- Professeur -->
                     <div class="bg-white rounded-2xl p-8 shadow-sm hover:shadow-md transition-shadow">
                         <div class="bg-[#243f73] w-14 h-14 rounded-2xl flex items-center justify-center mb-6">
                             <i class="bi bi-calendar-check text-3xl text-white"></i>
@@ -115,7 +112,6 @@
             </div>
         </div>
 
-        <!-- Footer -->
         <footer class="bg-gray-900 text-white mt-auto w-full">
 
             <div class="max-w-6xl mx-auto px-6 py-10 grid md:grid-cols-3 gap-6">

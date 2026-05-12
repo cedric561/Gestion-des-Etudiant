@@ -62,7 +62,6 @@ Route::prefix('admin')
              ->names('admin.notes');
     });
 
-// ====================== ESPACE PROFESSEUR ======================
 
 // ====================== ESPACE PROFESSEUR ======================
 Route::prefix('professeur')
@@ -93,7 +92,6 @@ Route::prefix('professeur')
     });
 
 
-// ====================== ESPACE ÉTUDIANT ======================
 Route::prefix('etudiant')
     ->middleware(['auth', 'etudiant'])
     ->group(function () {

@@ -14,7 +14,12 @@ class NoteController extends Controller
     // ====================== ADMIN ======================
     public function index()
     {
+        $anneeActive = AnneeAcademique::where('active', true)->first();
+
         $notes = Note::with(['etudiant.user', 'cours.matiere', 'cours.classe'])
+                     ->whereHas('cours', function($query) use ($anneeActive) {
+                         $query->where('annee_academique_id', $anneeActive?->id);
+                     })
                      ->latest()
                      ->paginate(20);
 
@@ -30,19 +35,27 @@ class NoteController extends Controller
     }
 
     public function store(Request $request)
-    {
-        $request->validate([
-            'etudiant_id' => 'required|exists:etudiants,id',
-            'cours_id'    => 'required|exists:cours,id',
-            'type'        => 'required|string|max:100',
-            'note'        => 'required|numeric|min:0|max:20',
-        ]);
+{
+    $request->validate([
+        'etudiant_id' => 'required|exists:etudiants,id',
+        'cours_id'    => 'required|exists:cours,id',
+        'type'        => 'required|string|max:100',
+        'note'        => 'required|numeric|min:0|max:20',
+    ]);
 
-        Note::create($request->all());
+    $anneeActive = AnneeAcademique::where('active', true)->first();
 
-        return redirect()->route('admin.notes.index')
-                         ->with('success', 'Note ajoutée avec succès.');
-    }
+    Note::create([
+        'etudiant_id'         => $request->etudiant_id,
+        'cours_id'            => $request->cours_id,
+        'type'                => $request->type,
+        'note'                => $request->note,
+        'annee_academique_id' => $anneeActive?->id,   // ← C'est ça qui manquait
+    ]);
+
+    return redirect()->route('admin.notes.index')
+                     ->with('success', 'Note ajoutée avec succès.');
+}
 
     public function edit(Note $note)
     {
@@ -73,10 +86,6 @@ class NoteController extends Controller
     }
 
     // ====================== PROFESSEUR ======================
-
-    /**
-     * Formulaire d'ajout de note pour Professeur
-     */
     public function createForProf()
     {
         $professeur = auth()->user()->professeur;
@@ -85,56 +94,62 @@ class NoteController extends Controller
             abort(403);
         }
 
+        $anneeActive = AnneeAcademique::where('active', true)->first();
+
         $cours = $professeur->cours()
             ->with(['matiere', 'classe.etudiants.user'])
-            ->where('annee_academique_id', AnneeAcademique::where('active', true)->first()?->id)
+            ->where('annee_academique_id', $anneeActive?->id)
             ->get();
 
         return view('professeur.notes.create', compact('cours'));
     }
 
-    /**
-     * Enregistrement de note par Professeur
-     */
     public function storeForProf(Request $request)
-    {
-        $request->validate([
-            'cours_id'    => 'required|exists:cours,id',
-            'etudiant_id' => 'required|exists:etudiants,id',
-            'type'        => 'required|string|max:100',
-            'note'        => 'required|numeric|min:0|max:20',
-        ]);
+{
+    $request->validate([
+        'cours_id'    => 'required|exists:cours,id',
+        'etudiant_id' => 'required|exists:etudiants,id',
+        'type'        => 'required|string|max:100',
+        'note'        => 'required|numeric|min:0|max:20',
+    ]);
 
-        $cours = Cours::findOrFail($request->cours_id);
+    $cours = Cours::findOrFail($request->cours_id);
 
-        // Sécurité : Vérifier que le professeur enseigne bien ce cours
-        if ($cours->professeur_id !== auth()->user()->professeur->id) {
-            abort(403, 'Vous ne pouvez pas ajouter de note à ce cours.');
-        }
-
-        Note::create($request->all());
-
-        return redirect()->back()->with('success', 'Note ajoutée avec succès.');
+    if ($cours->professeur_id !== auth()->user()->professeur->id) {
+        abort(403, 'Vous ne pouvez pas ajouter de note à ce cours.');
     }
 
-    /**
-     * Liste des notes ajoutées par le Professeur
-     */
-    public function mesNotes()
-    {
-        $professeur = auth()->user()->professeur;
+    $anneeActive = AnneeAcademique::where('active', true)->first();
 
-        if (!$professeur) {
-            abort(403);
-        }
+    Note::create([
+        'etudiant_id'         => $request->etudiant_id,
+        'cours_id'            => $request->cours_id,
+        'type'                => $request->type,
+        'note'                => $request->note,
+        'annee_academique_id' => $anneeActive?->id,   // ← Important
+    ]);
 
-        $notes = Note::with(['etudiant.user', 'cours.matiere', 'cours.classe'])
-                     ->whereHas('cours', function($query) use ($professeur) {
-                         $query->where('professeur_id', $professeur->id);
-                     })
-                     ->latest()
-                     ->paginate(15);
+    return redirect()->back()->with('success', 'Note ajoutée avec succès.');
+}
 
-        return view('professeur.notes.index', compact('notes'));
+public function mesNotes()
+{
+    $professeur = auth()->user()->professeur;
+
+    if (!$professeur) {
+        abort(403, 'Accès refusé');
     }
+
+    $anneeActive = AnneeAcademique::where('active', true)->first();
+
+    $notes = Note::with(['etudiant.user', 'cours.matiere', 'cours.classe'])
+                 ->join('cours', 'notes.cours_id', '=', 'cours.id')
+                 ->where('cours.professeur_id', $professeur->id)
+                 ->where('cours.annee_academique_id', $anneeActive?->id)
+                 ->select('notes.*')                    // Important
+                 ->latest('notes.created_at')
+                 ->paginate(15);
+
+    return view('professeur.notes.index', compact('notes'));
+}
 }

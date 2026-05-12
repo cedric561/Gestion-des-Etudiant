@@ -1,54 +1,67 @@
 @extends('layouts.app')
 
 @section('sidebar')
-<div class="bg-gray-900 text-white h-screen w-64 flex-shrink-0 overflow-y-auto flex flex-col">
-    <!-- Header -->
+<div class="bg-gradient-to-b from-gray-950 to-gray-900 text-white h-screen w-72 flex-shrink-0 flex flex-col shadow-2xl">
+
+    <!-- Header / Logo -->
     <div class="p-6 border-b border-gray-800">
-        <h2 class="text-3xl font-bold">EduGest</h2>
-        <p class="text-gray-400 text-sm">Espace Étudiant</p>
+        <div class="flex items-center gap-4">
+            <div class="w-12 h-12 bg-blue-600 rounded-2xl flex items-center justify-center shadow-lg">
+                <i class="bi bi-mortarboard-fill text-3xl"></i>
+            </div>
+            <div>
+                <h1 class="text-3xl font-bold tracking-tight text-white">EduGest</h1>
+                <p class="text-blue-400 text-xs font-medium -mt-1">Espace Étudiant</p>
+            </div>
+        </div>
     </div>
 
     <!-- Navigation -->
-    <nav class="mt-6 px-3 flex-1">
-        <ul class="space-y-1">
+    <nav class="flex-1 overflow-y-auto py-8 px-4 custom-scrollbar">
+        <ul class="space-y-2">
             <li>
                 <a href="{{ route('etudiant.dashboard') }}"
-                   class="flex items-center gap-3 px-4 py-3 rounded-lg {{ request()->routeIs('etudiant.dashboard') ? 'bg-gray-800 text-white' : 'text-gray-300 hover:bg-gray-800' }}">
-                    <i class="fas fa-tachometer-alt"></i> Dashboard
+                   class="flex items-center gap-4 px-5 py-4 rounded-2xl transition-all {{ request()->routeIs('etudiant.dashboard') ? 'bg-blue-600 text-white shadow-md' : 'hover:bg-gray-800 text-gray-300' }}">
+                    <i class="fas fa-tachometer-alt w-5"></i>
+                    <span class="font-medium">Dashboard</span>
                 </a>
             </li>
             <li>
                 <a href="{{ route('etudiant.notes.index') }}"
-                   class="flex items-center gap-3 px-4 py-3 rounded-lg {{ request()->routeIs('etudiant.notes.index') ? 'bg-gray-800 text-white' : 'text-gray-300 hover:bg-gray-800' }}">
-                    <i class="fas fa-clipboard-list"></i> Mes Notes
+                   class="flex items-center gap-4 px-5 py-4 rounded-2xl transition-all {{ request()->routeIs('etudiant.notes.index') ? 'bg-blue-600 text-white shadow-md' : 'hover:bg-gray-800 text-gray-300' }}">
+                    <i class="fas fa-clipboard-list w-5"></i>
+                    <span class="font-medium">Mes Notes</span>
                 </a>
             </li>
             <li>
                 <a href="{{ route('etudiant.emploi.index') }}"
-                   class="flex items-center gap-3 px-4 py-3 rounded-lg {{ request()->routeIs('etudiant.emploi.index') ? 'bg-gray-800 text-white' : 'text-gray-300 hover:bg-gray-800' }}">
-                    <i class="fas fa-calendar-alt"></i> Emploi du Temps
+                   class="flex items-center gap-4 px-5 py-4 rounded-2xl transition-all {{ request()->routeIs('etudiant.emploi.index') ? 'bg-blue-600 text-white shadow-md' : 'hover:bg-gray-800 text-gray-300' }}">
+                    <i class="fas fa-calendar-alt w-5"></i>
+                    <span class="font-medium">Emploi du Temps</span>
                 </a>
             </li>
             <li>
                 <a href="{{ route('etudiant.matieres.index') }}"
-                   class="flex items-center gap-3 px-4 py-3 rounded-lg {{ request()->routeIs('etudiant.matieres.index') ? 'bg-gray-800 text-white' : 'text-gray-300 hover:bg-gray-800' }}">
-                    <i class="fas fa-book"></i> Mes Matières
+                   class="flex items-center gap-4 px-5 py-4 rounded-2xl transition-all {{ request()->routeIs('etudiant.matieres.index') ? 'bg-blue-600 text-white shadow-md' : 'hover:bg-gray-800 text-gray-300' }}">
+                    <i class="fas fa-book w-5"></i>
+                    <span class="font-medium">Mes Matières</span>
                 </a>
             </li>
             <li>
                 <a href="{{ route('etudiant.informations') }}"
-                   class="flex items-center gap-3 px-4 py-3 rounded-lg {{ request()->routeIs('etudiant.informations') ? 'bg-gray-800 text-white' : 'text-gray-300 hover:bg-gray-800' }}">
-                    <i class="fas fa-info-circle"></i> Mes Informations
+                   class="flex items-center gap-4 px-5 py-4 rounded-2xl transition-all {{ request()->routeIs('etudiant.informations') ? 'bg-blue-600 text-white shadow-md' : 'hover:bg-gray-800 text-gray-300' }}">
+                    <i class="fas fa-info-circle w-5"></i>
+                    <span class="font-medium">Mes Informations</span>
                 </a>
             </li>
         </ul>
     </nav>
 
-    <!-- Footer avec Déconnexion -->
+    <!-- Footer Déconnexion -->
     <div class="p-4 border-t border-gray-800 mt-auto">
         <a href="{{ route('logout') }}"
            onclick="event.preventDefault(); document.getElementById('logout-form').submit();"
-           class="flex items-center gap-3 px-4 py-3 rounded-lg text-red-400 hover:bg-gray-800 hover:text-red-500 transition">
+           class="flex items-center gap-4 px-5 py-4 rounded-2xl text-red-400 hover:bg-red-900/30 hover:text-red-500 transition-all">
             <i class="fas fa-sign-out-alt"></i>
             <span class="font-medium">Déconnexion</span>
         </a>
@@ -60,7 +73,7 @@
     @yield('etudiant-content')
 @endsection
 
-<!-- Formulaire caché logout -->
+<!-- Logout Form -->
 <form id="logout-form" action="{{ route('logout') }}" method="POST" class="d-none">
     @csrf
 </form>

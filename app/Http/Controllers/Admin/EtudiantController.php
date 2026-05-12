@@ -32,15 +32,13 @@ class EtudiantController extends Controller
         return view('admin.etudiants.create', compact('classes', 'filieres', 'anneeActive'));
     }
 
-    public function store(Request $request)
+public function store(Request $request)
 {
     $request->validate([
-        'name'            => 'required|string|max:255',
-        'email'           => 'required|email|unique:users,email',
-        'date_naissance'  => 'nullable|date',
-        'telephone'       => 'nullable|string',
-        'adresse'         => 'nullable|string',
-        'classe_id'       => 'required|exists:classes,id',
+        'name'       => 'required|string|max:255',
+        'email'      => 'required|email|unique:users,email',
+        'classe_id'  => 'required|exists:classes,id',
+        'password'   => 'required|string|min:6',
     ]);
 
     $classe = Classe::findOrFail($request->classe_id);
@@ -48,13 +46,10 @@ class EtudiantController extends Controller
 
     DB::beginTransaction();
     try {
-        // Génération du matricule au format : 34487-M2
-        $matricule = $this->generateMatricule($classe);
-
         $user = User::create([
             'name'     => $request->name,
             'email'    => $request->email,
-            'password' => Hash::make('password123'),
+            'password' => Hash::make($request->password),
             'role'     => 'etudiant',
         ]);
 
@@ -63,28 +58,26 @@ class EtudiantController extends Controller
             'classe_id'            => $request->classe_id,
             'filiere_id'           => $classe->filiere_id,
             'annee_academique_id'  => $anneeActive?->id,
-            'matricule'            => $matricule,
-            'date_naissance'       => $request->date_naissance,
-            'telephone'            => $request->telephone,
-            'adresse'              => $request->adresse,
+            'matricule'            => $this->generateMatricule($classe),
         ]);
 
         DB::commit();
 
         return redirect()->route('admin.etudiants.index')
-                         ->with('success', "Étudiant créé avec succès. Matricule : $matricule");
+                         ->with('success', "Étudiant créé avec succès !
+                         Email : {$request->email} | Mot de passe : {$request->password}");
 
     } catch (\Exception $e) {
         DB::rollBack();
-        return back()->withErrors(['error' => 'Erreur lors de la création.']);
+        return back()->withErrors(['error' => $e->getMessage()]);
     }
 }
 
-    public function edit(Etudiant $etudiant)
-    {
-        $classes = Classe::all();
-        return view('admin.etudiants.edit', compact('etudiant', 'classes'));
-    }
+    // public function edit(Etudiant $etudiant)
+    // {
+    //     $classes = Classe::all();
+    //     return view('admin.etudiants.edit', compact('etudiant', 'classes'));
+    // }
 
 
     public function destroy(Etudiant $etudiant)
@@ -176,15 +169,7 @@ class EtudiantController extends Controller
         return view('etudiant.matieres.index', compact('matieres'));
     }
 
-    /**
-     * Mes Informations Personnelles
-     */
-    public function mesInformations()
-    {
-        $etudiant = auth()->user()->etudiant;
 
-        return view('etudiant.informations.index', compact('etudiant'));
-    }
 
     /**
  * Génère un matricule au format : XXXXX-M2

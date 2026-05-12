@@ -43,8 +43,8 @@
                 <div>
                     <label class="block text-sm font-medium mb-2">Type de Note *</label>
                     <select name="type" class="w-full border border-gray-300 rounded-xl px-4 py-3" required>
-                        <option value="Devoir 1">Devoir 1</option>
-                        <option value="Devoir 2">Devoir 2</option>
+                        <option value="">--- selecionner le type ---</option>
+                        <option value="Devoir 2">Devoir</option>
                         <option value="Examen">Examen</option>
                         <option value="Contrôle">Contrôle</option>
                         <option value="Participation">Participation</option>

@@ -13,37 +13,29 @@ class LoginController extends Controller
         return view('auth.login');
     }
 
-    public function login(Request $request)
-    {
-        $request->validate([
-            'email' => 'required|email',
-            'password' => 'required',
-        ]);
+   public function login(Request $request)
+{
+    $credentials = $request->validate([
+        'email' => 'required|email',
+        'password' => 'required',
+    ]);
 
-        $credentials = $request->only('email', 'password');
+    if (Auth::attempt($credentials)) {
+        $user = Auth::user();
 
-        if (Auth::attempt($credentials)) {
-            $request->session()->regenerate();
-
-            $user = Auth::user();
-
-            // Redirection selon le rôle
-            if ($user->isAdmin()) {
-                return redirect()->route('admin.dashboard');
-            } elseif ($user->isProfesseur()) {
-                return redirect()->route('professeur.dashboard');
-            } elseif ($user->isEtudiant()) {
-                return redirect()->route('etudiant.dashboard');
-            }
-
-            return redirect()->route('login');
+        if ($user->role === 'admin') {
+            return redirect()->route('admin.dashboard');
+        } elseif ($user->role === 'professeur') {
+            return redirect()->route('professeur.dashboard');
+        } elseif ($user->role === 'etudiant') {
+            return redirect()->route('etudiant.dashboard');
         }
-
-        return back()->withErrors([
-            'email' => 'Les identifiants fournis sont incorrects.',
-        ]);
     }
 
+    return back()->withErrors([
+        'email' => 'Les identifiants sont incorrects.',
+    ]);
+}
     public function logout(Request $request)
     {
         Auth::logout();

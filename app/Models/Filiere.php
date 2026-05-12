@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Filiere extends Model
 {
+    
     protected $fillable = ['nom', 'description'];
 
     public function classes()

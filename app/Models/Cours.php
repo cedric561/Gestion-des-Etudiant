@@ -3,9 +3,13 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use App\Models\Traits\AcademicYearScope;
+
 
 class Cours extends Model
 {
+        use AcademicYearScope;
+
     protected $fillable = [
         'matiere_id',
         'professeur_id',
