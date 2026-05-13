@@ -30,7 +30,6 @@ class User extends Authenticatable
         'email_verified_at' => 'datetime',
     ];
 
-    // Relations
     public function etudiant()
     {
         return $this->hasOne(Etudiant::class);
@@ -41,8 +40,7 @@ class User extends Authenticatable
         return $this->hasOne(Professeur::class);
     }
 
-    // Helpers pour les rôles
-    public function isAdmin(): bool
+    public function isAdmin():bool
     {
         return $this->role === 'admin';
     }

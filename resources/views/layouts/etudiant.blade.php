@@ -40,20 +40,7 @@
                     <span class="font-medium">Emploi du Temps</span>
                 </a>
             </li>
-            <li>
-                <a href="{{ route('etudiant.matieres.index') }}"
-                   class="flex items-center gap-4 px-5 py-4 rounded-2xl transition-all {{ request()->routeIs('etudiant.matieres.index') ? 'bg-blue-600 text-white shadow-md' : 'hover:bg-gray-800 text-gray-300' }}">
-                    <i class="fas fa-book w-5"></i>
-                    <span class="font-medium">Mes Matières</span>
-                </a>
-            </li>
-            <li>
-                <a href="{{ route('etudiant.informations') }}"
-                   class="flex items-center gap-4 px-5 py-4 rounded-2xl transition-all {{ request()->routeIs('etudiant.informations') ? 'bg-blue-600 text-white shadow-md' : 'hover:bg-gray-800 text-gray-300' }}">
-                    <i class="fas fa-info-circle w-5"></i>
-                    <span class="font-medium">Mes Informations</span>
-                </a>
-            </li>
+
         </ul>
     </nav>
 

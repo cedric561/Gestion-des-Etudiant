@@ -14,7 +14,8 @@ class Note extends Model
         'cours_id',
         'type',
         'note',
-        'annee_academique_id',     
+        'semestre',
+        'annee_academique_id',
     ];
 
     /**

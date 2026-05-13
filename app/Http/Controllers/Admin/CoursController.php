@@ -11,6 +11,7 @@ use App\Models\Salle;
 use App\Models\AnneeAcademique;
 use Illuminate\Http\Request;
 
+
 class CoursController extends Controller
 {
     public function index()

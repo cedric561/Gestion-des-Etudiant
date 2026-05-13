@@ -57,5 +57,8 @@
             <p class="text-gray-500 text-lg">Aucune note enregistrée pour le moment dans cette année académique.</p>
         </div>
     @endif
+    <div class="mt-6">
+    {{ $notes->links() }}
+</div>
 </div>
 @endsection

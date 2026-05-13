@@ -21,7 +21,7 @@ class NoteController extends Controller
                          $query->where('annee_academique_id', $anneeActive?->id);
                      })
                      ->latest()
-                     ->paginate(20);
+                     ->paginate(8);
 
         return view('admin.notes.index', compact('notes'));
     }
@@ -57,13 +57,7 @@ class NoteController extends Controller
                      ->with('success', 'Note ajoutée avec succès.');
 }
 
-    public function edit(Note $note)
-    {
-        $etudiants = Etudiant::with('user')->get();
-        $cours = Cours::with(['matiere', 'classe'])->get();
 
-        return view('admin.notes.edit', compact('note', 'etudiants', 'cours'));
-    }
 
     public function update(Request $request, Note $note)
     {
@@ -110,6 +104,7 @@ class NoteController extends Controller
         'cours_id'    => 'required|exists:cours,id',
         'etudiant_id' => 'required|exists:etudiants,id',
         'type'        => 'required|string|max:100',
+        'semestre'    => 'required|in:Semestre 1,Semestre 2',
         'note'        => 'required|numeric|min:0|max:20',
     ]);
 
@@ -126,6 +121,7 @@ class NoteController extends Controller
         'cours_id'            => $request->cours_id,
         'type'                => $request->type,
         'note'                => $request->note,
+        'semestre'            => $request->semestre,           // ← Important
         'annee_academique_id' => $anneeActive?->id,   // ← Important
     ]);
 
@@ -148,7 +144,7 @@ public function mesNotes()
                  ->where('cours.annee_academique_id', $anneeActive?->id)
                  ->select('notes.*')                    // Important
                  ->latest('notes.created_at')
-                 ->paginate(15);
+                 ->paginate(8);
 
     return view('professeur.notes.index', compact('notes'));
 }

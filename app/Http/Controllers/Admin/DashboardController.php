@@ -8,6 +8,8 @@ use App\Models\Professeur;
 use App\Models\Classe;
 use App\Models\Cours;
 use App\Models\AnneeAcademique;
+use Illuminate\Http\Request;
+
 
 class DashboardController extends Controller
 {

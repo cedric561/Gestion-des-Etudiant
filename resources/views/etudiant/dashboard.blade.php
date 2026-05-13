@@ -5,7 +5,6 @@
 @section('etudiant-content')
 <div class="max-w-7xl mx-auto">
 
-    <!-- Welcome Header -->
     <div class="mb-12">
         <h1 class="text-5xl font-bold text-gray-800">
             Bonjour, <span class="text-blue-600">{{ auth()->user()->name }}</span> 👋
@@ -13,18 +12,7 @@
         <p class="text-xl text-gray-600 mt-3">Voici un aperçu de ton semestre</p>
     </div>
 
-    <!-- Stats Cards -->
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
-        <div class="bg-white rounded-3xl shadow p-6">
-            <div class="flex items-center justify-between">
-                <div>
-                    <p class="text-sm text-gray-500">Moyenne Générale</p>
-                    <p class="text-5xl font-bold text-blue-600 mt-3">14.8</p>
-                    <p class="text-sm text-green-600 mt-1">↑ 0.4 ce mois</p>
-                </div>
-                <i class="fas fa-chart-line text-5xl text-blue-100"></i>
-            </div>
-        </div>
 
         <div class="bg-white rounded-3xl shadow p-6">
             <div class="flex items-center justify-between">
@@ -40,7 +28,7 @@
             <div class="flex items-center justify-between">
                 <div>
                     <p class="text-sm text-gray-500">Cours cette semaine</p>
-                    <p class="text-5xl font-bold text-amber-600 mt-3">12</p>
+                    <p class="text-5xl font-bold text-amber-600 mt-3">{{ $coursCetteSemaine ?? 0 }}</p>
                 </div>
                 <i class="fas fa-calendar-alt text-5xl text-amber-100"></i>
             </div>
@@ -50,8 +38,12 @@
             <div class="flex items-center justify-between">
                 <div>
                     <p class="text-sm text-gray-500">Prochain Cours</p>
-                    <p class="text-xl font-semibold mt-3">Développement Web</p>
-                    <p class="text-sm text-gray-500">Demain • 08:00</p>
+                    @if($prochainCours)
+                        <p class="text-xl font-semibold mt-3">{{ $prochainCours->cours->matiere->nom }}</p>
+                        <p class="text-sm text-gray-500">{{ $prochainCours->jour }} • {{ $prochainCours->heure_debut }}</p>
+                    @else
+                        <p class="text-xl font-semibold mt-3 text-gray-400">Aucun cours</p>
+                    @endif
                 </div>
                 <i class="fas fa-clock text-5xl text-purple-100"></i>
             </div>
@@ -60,7 +52,6 @@
 
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
 
-        <!-- Dernières Notes -->
         <div class="bg-white rounded-3xl shadow p-8">
             <div class="flex justify-between items-center mb-6">
                 <h3 class="text-2xl font-semibold flex items-center gap-3">
