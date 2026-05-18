@@ -47,11 +47,7 @@ class ClasseController extends Controller
                          ->with('success', 'Classe créée avec succès.');
     }
 
-    public function edit(Classe $classe)
-    {
-        $filieres = Filiere::orderBy('nom')->get();
-        return view('admin.classes.edit', compact('classe', 'filieres'));
-    }
+
 
     public function update(Request $request, Classe $classe)
     {

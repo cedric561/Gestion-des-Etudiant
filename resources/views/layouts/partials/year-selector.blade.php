@@ -1,7 +1,6 @@
 @if(auth()->check())
 <div class="flex items-center gap-4">
 
-    <!-- Sélecteur d'année académique -->
     <form action="{{ route('admin.annee.active') }}" method="POST" class="flex items-center gap-2">
         @csrf
         <span class="text-sm font-medium text-gray-700">Année :</span>
@@ -18,7 +17,6 @@
         </select>
     </form>
 
-    <!-- Profil Utilisateur -->
     <div class="flex items-center gap-3 pl-6 border-l border-gray-200">
         <div class="text-right">
             <p class="text-sm font-semibold text-gray-800">{{ auth()->user()->name }}</p>

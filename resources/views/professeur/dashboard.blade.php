@@ -40,14 +40,10 @@
                 </div>
             </div>
 
+            <!-- Étudiants -->
             <div class="bg-white rounded-3xl shadow p-6">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <p class="text-sm text-gray-500">Étudiants</p>
-                        <p class="text-4xl font-bold text-amber-600 mt-1">{{ $etudiants_count ?? 0 }}</p>
-                    </div>
-                    <i class="fas fa-user-graduate text-4xl text-amber-100"></i>
-                </div>
+                <p class="text-sm text-gray-500">Étudiants</p>
+                <p class="text-5xl font-bold text-green-600 mt-2">{{ $totalEtudiants ?? 0 }}</p>
             </div>
 
             <div class="bg-white rounded-3xl shadow p-6">

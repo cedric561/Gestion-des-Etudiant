@@ -8,6 +8,9 @@ use Illuminate\Support\Facades\Auth;
 
 class LoginController extends Controller
 {
+   
+
+
     public function showLoginForm()
     {
         return view('auth.login');
@@ -31,10 +34,10 @@ class LoginController extends Controller
             return redirect()->route('etudiant.dashboard');
         }
     }
+    else
+        return redirect()->back()->with('error', '  Identifiant incorect  !');
 
-    return back()->withErrors([
-        'email' => 'Les identifiants sont incorrects.',
-    ]);
+
 }
     public function logout(Request $request)
     {

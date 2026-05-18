@@ -4,10 +4,13 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use App\Models\Traits\AcademicYearScope;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+
 
 class Etudiant extends Model
 {
-    use AcademicYearScope;
+     use HasFactory;
+    
     protected $fillable = [
         'user_id',
         'classe_id',

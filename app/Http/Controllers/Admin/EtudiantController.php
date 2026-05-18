@@ -25,56 +25,60 @@ class EtudiantController extends Controller
     }
 
     public function create()
-    {
-        $classes = Classe::with('filiere')->get();
-        $filieres = Filiere::all();
-        $anneeActive = AnneeAcademique::where('active', true)->first();
+{
+    $classes = Classe::with('filiere')->get();
+    $filieres = Filiere::all();
 
-        return view('admin.etudiants.create', compact('classes', 'filieres', 'anneeActive'));
-    }
+    $anneeActive = AnneeAcademique::where('active', true)->first();
+
+    return view('admin.etudiants.create', compact('classes', 'filieres', 'anneeActive'));
+}
 
     public function store(Request $request)
-    {
-        $request->validate([
-            'name'       => 'required|string|max:255',
-            'email'      => 'required|email|unique:users,email',
-            'classe_id'  => 'required|exists:classes,id',
-            'password'   => 'required|string|min:6',
-        ]);
+{
+    $request->validate([
+        'name'       => 'required|string|max:255',
+        'email'      => 'required|email|unique:users,email',
+        'password'   => 'required|string|min:6',
+        'classe_id'  => 'required|exists:classes,id',
+    ]);
 
-        $classe = Classe::findOrFail($request->classe_id);
-        $anneeActive = AnneeAcademique::where('active', true)->first();
+    $anneeActive = AnneeAcademique::where('active', true)->first();
 
-        DB::beginTransaction();
-        try {
-            $user = User::create([
-                'name'     => $request->name,
-                'email'    => $request->email,
-                'password' => Hash::make($request->password),
-                'role'     => 'etudiant',
-            ]);
-
-            Etudiant::create([
-                'user_id'              => $user->id,
-                'classe_id'            => $request->classe_id,
-                'filiere_id'           => $classe->filiere_id,
-                'annee_academique_id'  => $anneeActive?->id,
-                'matricule'            => $this->generateMatricule($classe),
-            ]);
-
-            DB::commit();
-
-            return redirect()->route('admin.etudiants.index')
-                             ->with('success', "Étudiant créé avec succès !
-                             Email : {$request->email} | Mot de passe : {$request->password}");
-
-        } catch (\Exception $e) {
-            DB::rollBack();
-            return back()->withErrors(['error' => $e->getMessage()]);
-        }
+    if (!$anneeActive) {
+        return back()->withErrors(['error' => 'Aucune année académique active trouvée.']);
     }
 
-    // ====================== DASHBOARD ÉTUDIANT ======================
+    DB::beginTransaction();
+    try {
+        // Création du compte utilisateur
+        $user = User::create([
+            'name'     => $request->name,
+            'email'    => $request->email,
+            'password' => Hash::make($request->password),
+            'role'     => 'etudiant',
+        ]);
+
+        // Création du profil étudiant
+        Etudiant::create([
+            'user_id'              => $user->id,
+            'classe_id'            => $request->classe_id,
+            'filiere_id'           => Classe::find($request->classe_id)->filiere_id,
+            'annee_academique_id'  => $anneeActive->id,   // ← Très important
+            'matricule'            => $this->generateMatricule(Classe::find($request->classe_id)),
+        ]);
+
+        DB::commit();
+
+        return redirect()->route('admin.etudiants.index')
+                         ->with('success', 'Étudiant ajouté avec succès !');
+
+    } catch (\Exception $e) {
+        DB::rollBack();
+        return back()->withErrors(['error' => 'Erreur lors de l\'ajout : ' . $e->getMessage()]);
+    }
+}
+
     public function dashboard()
 {
     $etudiant = auth()->user()->etudiant;
@@ -85,14 +89,12 @@ class EtudiantController extends Controller
 
     $anneeActive = AnneeAcademique::where('active', true)->first();
 
-    // Dernières notes
     $notes = $etudiant->notes()
                       ->with(['cours.matiere'])
                       ->latest()
                       ->take(10)
                       ->get();
 
-    // Emploi du temps complet
     $emplois = EmploiDuTemps::with(['cours.matiere', 'cours.professeur.user', 'cours.salle'])
                 ->whereHas('cours', function($q) use ($etudiant, $anneeActive) {
                     $q->where('classe_id', $etudiant->classe_id)
@@ -102,7 +104,6 @@ class EtudiantController extends Controller
                 ->orderBy('heure_debut')
                 ->get();
 
-    // Nombre de cours cette semaine
     $coursCetteSemaine = EmploiDuTemps::whereHas('cours', function($q) use ($etudiant, $anneeActive) {
         $q->where('classe_id', $etudiant->classe_id)
           ->where('annee_academique_id', $anneeActive?->id);
@@ -110,7 +111,6 @@ class EtudiantController extends Controller
     ->whereBetween('created_at', [Carbon::now()->startOfWeek(), Carbon::now()->endOfWeek()])
     ->count();
 
-    // Prochain cours
     $prochainCours = EmploiDuTemps::with(['cours.matiere', 'cours.salle'])
         ->whereHas('cours', function($q) use ($etudiant, $anneeActive) {
             $q->where('classe_id', $etudiant->classe_id)
@@ -154,9 +154,7 @@ class EtudiantController extends Controller
         return view('etudiant.emploi.index', compact('emplois'));
     }
 
-    /**
-     * Génère un matricule au format : XXXXX-M2
-     */
+
     private function generateMatricule($classe)
     {
         $classCode = strtoupper($classe->niveau ?? $classe->nom);
@@ -173,5 +171,13 @@ class EtudiantController extends Controller
         }
 
         return $newNumber . '-' . $classCode;
+    }
+
+    public function destroy(Etudiant $etudiant)
+    {
+        $etudiant->user->delete();
+        $etudiant->delete();
+
+        return back()->with('success', 'Étudiant supprimé avec succès.');
     }
 }

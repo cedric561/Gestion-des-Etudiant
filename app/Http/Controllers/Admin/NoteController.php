@@ -11,7 +11,6 @@ use Illuminate\Http\Request;
 
 class NoteController extends Controller
 {
-    // ====================== ADMIN ======================
     public function index()
     {
         $anneeActive = AnneeAcademique::where('active', true)->first();
@@ -50,7 +49,7 @@ class NoteController extends Controller
         'cours_id'            => $request->cours_id,
         'type'                => $request->type,
         'note'                => $request->note,
-        'annee_academique_id' => $anneeActive?->id,   // ← C'est ça qui manquait
+        'annee_academique_id' => $anneeActive?->id,
     ]);
 
     return redirect()->route('admin.notes.index')
@@ -79,7 +78,6 @@ class NoteController extends Controller
                          ->with('success', 'Note supprimée avec succès.');
     }
 
-    // ====================== PROFESSEUR ======================
     public function createForProf()
     {
         $professeur = auth()->user()->professeur;
@@ -121,8 +119,8 @@ class NoteController extends Controller
         'cours_id'            => $request->cours_id,
         'type'                => $request->type,
         'note'                => $request->note,
-        'semestre'            => $request->semestre,           // ← Important
-        'annee_academique_id' => $anneeActive?->id,   // ← Important
+        'semestre'            => $request->semestre,
+        'annee_academique_id' => $anneeActive?->id,
     ]);
 
     return redirect()->back()->with('success', 'Note ajoutée avec succès.');
@@ -142,7 +140,7 @@ public function mesNotes()
                  ->join('cours', 'notes.cours_id', '=', 'cours.id')
                  ->where('cours.professeur_id', $professeur->id)
                  ->where('cours.annee_academique_id', $anneeActive?->id)
-                 ->select('notes.*')                    // Important
+                 ->select('notes.*')                    
                  ->latest('notes.created_at')
                  ->paginate(8);
 

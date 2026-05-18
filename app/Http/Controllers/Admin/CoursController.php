@@ -58,15 +58,7 @@ class CoursController extends Controller
                          ->with('success', 'Cours créé avec succès.');
     }
 
-    public function edit(Cours $cours)
-    {
-        $matieres = Matiere::orderBy('nom')->get();
-        $professeurs = Professeur::with('user')->get();
-        $classes = Classe::with('filiere')->get();
-        $salles = Salle::all();
 
-        return view('admin.cours.edit', compact('cours', 'matieres', 'professeurs', 'classes', 'salles'));
-    }
 
     public function update(Request $request, Cours $cours)
     {

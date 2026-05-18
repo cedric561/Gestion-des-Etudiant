@@ -32,10 +32,7 @@ class FiliereController extends Controller
                          ->with('success', 'Filière créée avec succès.');
     }
 
-    public function edit(Filiere $filiere)
-    {
-        return view('admin.filieres.edit', compact('filiere'));
-    }
+
 
     public function update(Request $request, Filiere $filiere)
     {

@@ -9,13 +9,24 @@ use Illuminate\Http\Request;
 
 class EmploiDuTempsController extends Controller
 {
-    public function index()
-    {
-        $emplois = EmploiDuTemps::with(['cours.matiere', 'cours.professeur.user', 'cours.classe'])
-                                ->latest()
-                                ->paginate(20);
-        return view('admin.emplois.index', compact('emplois'));
-    }
+  public function index()
+{
+    $anneeActive = \App\Models\AnneeAcademique::where('active', true)->first();
+
+    $emplois = EmploiDuTemps::withoutGlobalScopes() 
+                ->with([
+                    'cours.matiere',
+                    'cours.professeur.user',
+                    'cours.classe'
+                ])
+                ->whereHas('cours', function ($query) use ($anneeActive) {
+                    $query->where('annee_academique_id', $anneeActive?->id);
+                })
+                ->latest()
+                ->paginate(20);
+
+    return view('admin.emplois.index', compact('emplois'));
+}
 
     public function create()
     {
@@ -40,13 +51,7 @@ class EmploiDuTempsController extends Controller
                          ->with('success', 'Horaire ajouté avec succès.');
     }
 
-    public function edit(EmploiDuTemps $emploi)
-    {
-        $cours = Cours::with(['matiere', 'professeur.user', 'classe'])->get();
-        $jours = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
 
-        return view('admin.emplois.edit', compact('emploi', 'cours', 'jours'));
-    }
 
     public function update(Request $request, EmploiDuTemps $emploi)
     {

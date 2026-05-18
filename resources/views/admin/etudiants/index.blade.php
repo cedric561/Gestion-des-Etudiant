@@ -33,10 +33,25 @@
                 @forelse($etudiants as $etudiant)
                 <tr class="hover:bg-gray-50">
                     <td class="px-6 py-5 font-mono font-medium">{{ $etudiant->matricule }}</td>
-                    <td class="px-6 py-5 font-medium">{{ $etudiant->user->name }}</td>
-                    <td class="px-6 py-5 text-gray-600">{{ $etudiant->user->email }}</td>
+
+                    <!-- Nom tronqué -->
+                    <td class="px-6 py-5 font-medium max-w-xs truncate" title="{{ $etudiant->user->name }}">
+                        {{ Str::limit($etudiant->user->name, 28) }}
+                    </td>
+
+                    <!-- Email tronqué -->
+                    <td class="px-6 py-5 text-gray-600 max-w-xs truncate" title="{{ $etudiant->user->email }}">
+                        {{ Str::limit($etudiant->user->email, 32) }}
+                    </td>
+
+                    <!-- Classe -->
                     <td class="px-6 py-5">{{ $etudiant->classe->nom ?? '—' }}</td>
-                    <td class="px-6 py-5">{{ $etudiant->filiere->nom ?? '—' }}</td>
+
+                    <!-- Filière tronquée -->
+                    <td class="px-6 py-5 max-w-xs truncate" title="{{ $etudiant->filiere->nom ?? '' }}">
+                        {{ Str::limit($etudiant->filiere->nom ?? '—', 35) }}
+                    </td>
+
                     <td class="px-6 py-5 text-right">
                         <a href="{{ route('admin.etudiants.edit', $etudiant) }}" class="text-amber-600 hover:text-amber-700 px-4">
                             <i class="fas fa-edit"></i>
@@ -60,6 +75,10 @@
                 @endforelse
             </tbody>
         </table>
+    </div>
+
+    <div class="mt-6">
+        {{ $etudiants->links() }}
     </div>
 </div>
 @endsection

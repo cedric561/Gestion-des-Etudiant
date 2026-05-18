@@ -3,12 +3,13 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use App\Models\Traits\AcademicYearScope;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+
 
 
 class Classe extends Model
 {
-    use AcademicYearScope;
+     use HasFactory;
     protected $fillable = ['nom', 'niveau', 'filiere_id', 'annee_academique_id'];
 
     public function filiere()

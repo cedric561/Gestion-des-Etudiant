@@ -5,10 +5,8 @@
 @section('admin-content')
 <div class="max-w-7xl mx-auto">
     <div class="flex justify-between items-center mb-8">
-        <h1 class="text-3xl font-bold text-gray-800">Gestion des Notes</h1>
-        <a href="{{ route('admin.notes.create') }}" class="bg-blue-600 text-white px-6 py-3 rounded-xl flex items-center gap-2 hover:bg-blue-700">
-            <i class="fas fa-plus"></i> Ajouter une Note
-        </a>
+        <h1 class="text-3xl font-bold text-gray-800">Liste des Notes</h1>
+
     </div>
 
     @if(session('success'))

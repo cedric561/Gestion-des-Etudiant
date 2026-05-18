@@ -32,10 +32,7 @@ class SalleController extends Controller
                          ->with('success', 'Salle créée avec succès.');
     }
 
-    public function edit(Salle $salle)
-    {
-        return view('admin.salles.edit', compact('salle'));
-    }
+
 
     public function update(Request $request, Salle $salle)
     {

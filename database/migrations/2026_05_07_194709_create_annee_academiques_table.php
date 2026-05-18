@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('annee_academiques', function (Blueprint $table) {
             $table->id();
-            $table->string('libelle');           // Exemple : 2026-2027
+            $table->string('libelle');           
             $table->boolean('active')->default(false);
             $table->timestamps();
         });

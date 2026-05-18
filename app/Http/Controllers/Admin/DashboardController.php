@@ -19,13 +19,12 @@ class DashboardController extends Controller
 
         $stats = [
             'total_etudiants'   => Etudiant::where('annee_academique_id', $anneeActive?->id)->count(),
-            'total_professeurs' => Professeur::count(),           // Professeurs ne sont pas liés à l'année
+            'total_professeurs' => Professeur::count(),        
             'total_classes'     => Classe::where('annee_academique_id', $anneeActive?->id)->count(),
             'total_cours'       => Cours::where('annee_academique_id', $anneeActive?->id)->count(),
             'annee_active'      => $anneeActive,
         ];
 
-        // Derniers étudiants de l'année active
         $derniers_etudiants = Etudiant::with('user')
             ->where('annee_academique_id', $anneeActive?->id)
             ->latest()

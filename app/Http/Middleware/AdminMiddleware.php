@@ -13,6 +13,7 @@ class AdminMiddleware
     {
         if (!Auth::check() || Auth::user()->role !== 'admin') {
             abort(403, 'Accès refusé. Vous devez être administrateur.');
+            
         }
 
         return $next($request);

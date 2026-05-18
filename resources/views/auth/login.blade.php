@@ -30,14 +30,14 @@
 
             <div class="flex items-start justify-between">
                 <div>
-                    <i class="bi bi-mortarboard text-5xl text-yellow-400 block"></i>
+                    <i class="bi bi-mortarboard text-5xl text-yellow-400 block ml-6"></i>
 
-                    <span class="font-playfair text-3xl font-bold mt-2 block">
+                    <span class="font-playfair text-3xl font-bold mt-2 mr-4 block">
                         Edu<span class="text-yellow-400">Gest</span>
                     </span>
                 </div>
 
-                <a href="{{ route("accueil") }}"
+                <a href="{{ route("login") }}"
                     class="text-white/60 hover:text-white text-2xl transition">
                     <i class="bi bi-arrow-left"></i>
                 </a>
@@ -76,6 +76,11 @@
                     @csrf
 
                     <div class="space-y-6">
+                        @if(session('error'))
+                            <div class="bg-red-100 border border-red-700 text-red-700 px-5 py-3 rounded-xl mb-6">
+                                {{ session('error') }}
+                            </div>
+                        @endif
 
                         <div>
                             <label class="block text-xs font-medium text-gray-500 uppercase tracking-wide mb-2">

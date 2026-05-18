@@ -3,7 +3,6 @@
 @section('sidebar')
 <div class="bg-gradient-to-b from-gray-950 to-gray-900 text-white h-screen w-72 flex-shrink-0 flex flex-col shadow-2xl">
 
-    <!-- Header / Logo -->
     <div class="p-6 border-b border-gray-800">
         <div class="flex items-center gap-4">
             <div class="w-12 h-12 bg-indigo-600 rounded-2xl flex items-center justify-center shadow-lg">
@@ -16,7 +15,6 @@
         </div>
     </div>
 
-    <!-- Navigation -->
     <nav class="flex-1 overflow-y-auto py-8 px-4 custom-scrollbar">
         <ul class="space-y-2">
             <li>
@@ -96,10 +94,16 @@
                     <span class="font-medium">Notes</span>
                 </a>
             </li>
+            <li>
+                <a href="{{ route('admin.admins.index') }}"
+                class="flex items-center gap-4 px-5 py-4 rounded-2xl transition-all {{ request()->routeIs('admin.admins.index') ? 'bg-indigo-600 text-white shadow-md' : 'hover:bg-gray-800 text-gray-300' }}">
+                    <i class="fas fa-users-cog w-5"></i>
+                    <span class="font-medium">Administrateurs</span>
+                </a>
+            </li>
         </ul>
     </nav>
 
-    <!-- Footer Déconnexion -->
     <div class="p-4 border-t border-gray-800 mt-auto">
         <a href="{{ route('logout') }}"
            onclick="event.preventDefault(); document.getElementById('logout-form').submit();"
@@ -115,7 +119,6 @@
     @yield('admin-content')
 @endsection
 
-<!-- Logout Form -->
 <form id="logout-form" action="{{ route('logout') }}" method="POST" class="d-none">
     @csrf
 </form>

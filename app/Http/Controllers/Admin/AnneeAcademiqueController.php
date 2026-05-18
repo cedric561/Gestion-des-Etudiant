@@ -43,10 +43,8 @@ class AnneeAcademiqueController extends Controller
             'annee_id' => 'required|exists:annee_academiques,id'
         ]);
 
-        // Désactiver toutes les années
         AnneeAcademique::where('active', true)->update(['active' => false]);
 
-        // Activer l'année sélectionnée
         $annee = AnneeAcademique::findOrFail($request->annee_id);
         $annee->update(['active' => true]);
 

@@ -12,12 +12,11 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware) {
 
-        // === Enregistrement de tes middlewares personnalisés ===
         $middleware->alias([
             'admin'          => \App\Http\Middleware\AdminMiddleware::class,
             'professeur'     => \App\Http\Middleware\ProfesseurMiddleware::class,
             'etudiant'       => \App\Http\Middleware\EtudiantMiddleware::class,
-            'academic_year'  => \App\Http\Middleware\AcademicYearMiddleware::class,   // ← Celui qu'on vient de créer
+            'academic_year'  => \App\Http\Middleware\AcademicYearMiddleware::class,  
         ]);
 
     })

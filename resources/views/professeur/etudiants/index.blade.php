@@ -33,7 +33,7 @@
                     <td class="px-6 py-5">{{ $etudiant->classe->nom }}</td>
                     <td class="px-6 py-5 text-gray-600">{{ $etudiant->filiere->nom ?? '—' }}</td>
                     <td class="px-6 py-5 text-center">
-                        <a href="{{ route('professeur.notes.create') }}"
+                        <a href="{{ route('professeur.notes.index') }}"
                            class="inline-flex items-center gap-2 bg-blue-100 hover:bg-blue-200 text-blue-700 px-5 py-2 rounded-2xl text-sm font-medium">
                             <i class="fas fa-plus"></i> Note
                         </a>

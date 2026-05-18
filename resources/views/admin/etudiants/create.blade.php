@@ -41,6 +41,7 @@
                     <label class="block text-sm font-medium mb-2">Adresse</label>
                     <textarea name="adresse" rows="2" class="w-full border border-gray-300 rounded-xl px-4 py-3"></textarea>
                 </div>
+                <input type="hidden" name="annee_academique_id" value="{{ $anneeActive->id ?? '' }}">
 
                 <div class="col-span-2">
                     <label class="block text-sm font-medium mb-2">Classe *</label>
