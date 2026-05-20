@@ -12,22 +12,29 @@ class EmploiDuTempsController extends Controller
   public function index()
 {
     $anneeActive = \App\Models\AnneeAcademique::where('active', true)->first();
+    $classes = \App\Models\Classe::all();
 
-    $emplois = EmploiDuTemps::withoutGlobalScopes() 
-                ->with([
+    $selectedClasse = request('classe_id');
+
+    $emplois = EmploiDuTemps::with([
                     'cours.matiere',
                     'cours.professeur.user',
-                    'cours.classe'
+                    'cours.classe',
+                    'cours.salle'
                 ])
-                ->whereHas('cours', function ($query) use ($anneeActive) {
+                ->whereHas('cours', function ($query) use ($anneeActive, $selectedClasse) {
                     $query->where('annee_academique_id', $anneeActive?->id);
+                    
+                    if ($selectedClasse) {
+                        $query->where('classe_id', $selectedClasse);
+                    }
                 })
-                ->latest()
-                ->paginate(20);
+                ->orderByRaw("FIELD(jour, 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi')")
+                ->orderBy('heure_debut')
+                ->paginate(15);
 
-    return view('admin.emplois.index', compact('emplois'));
+    return view('admin.emplois.index', compact('emplois', 'classes', 'selectedClasse'));
 }
-
     public function create()
     {
         $cours = Cours::with(['matiere', 'professeur.user', 'classe'])->get();

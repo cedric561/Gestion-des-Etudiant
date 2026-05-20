@@ -12,18 +12,24 @@ use Illuminate\Http\Request;
 class NoteController extends Controller
 {
     public function index()
-    {
-        $anneeActive = AnneeAcademique::where('active', true)->first();
+{
+    $anneeActive = \App\Models\AnneeAcademique::where('active', true)->first();
+    $classes = \App\Models\Classe::all();           
+    $selectedClasse = request('classe_id');
 
-        $notes = Note::with(['etudiant.user', 'cours.matiere', 'cours.classe'])
-                     ->whereHas('cours', function($query) use ($anneeActive) {
-                         $query->where('annee_academique_id', $anneeActive?->id);
-                     })
-                     ->latest()
-                     ->paginate(8);
+    $notes = Note::with(['etudiant.user', 'cours.matiere', 'cours.classe'])
+        ->whereHas('cours', function($query) use ($anneeActive, $selectedClasse) {
+            $query->where('annee_academique_id', $anneeActive?->id);
 
-        return view('admin.notes.index', compact('notes'));
-    }
+            if ($selectedClasse) {
+                $query->where('classe_id', $selectedClasse);
+            }
+        })
+        ->latest()
+        ->paginate(20);
+
+    return view('admin.notes.index', compact('notes', 'classes', 'selectedClasse'));
+}
 
     public function create()
     {
@@ -140,7 +146,7 @@ public function mesNotes()
                  ->join('cours', 'notes.cours_id', '=', 'cours.id')
                  ->where('cours.professeur_id', $professeur->id)
                  ->where('cours.annee_academique_id', $anneeActive?->id)
-                 ->select('notes.*')                    
+                 ->select('notes.*')
                  ->latest('notes.created_at')
                  ->paginate(8);
 

@@ -11,12 +11,19 @@ use Illuminate\Http\Request;
 class ClasseController extends Controller
 {
     public function index()
-    {
-        $classes = Classe::with(['filiere', 'anneeAcademique'])
-                         ->latest()
-                         ->paginate(15);
-        return view('admin.classes.index', compact('classes'));
-    }
+        {
+            $filieres = Filiere::all();
+            $selectedFiliere = request('filiere_id');
+
+            $classes = Classe::with(['filiere', 'anneeAcademique'])
+                ->when($selectedFiliere, function($query) use ($selectedFiliere) {
+                    $query->where('filiere_id', $selectedFiliere);
+                })
+                ->latest()
+                ->paginate(15);
+
+            return view('admin.classes.index', compact('classes', 'filieres', 'selectedFiliere'));
+        }
 
     public function create()
     {

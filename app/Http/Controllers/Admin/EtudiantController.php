@@ -17,12 +17,19 @@ use Illuminate\Support\Carbon;
 class EtudiantController extends Controller
 {
     public function index()
-    {
-        $etudiants = Etudiant::with(['user', 'classe', 'filiere'])
-                            ->latest()
-                            ->paginate(15);
-        return view('admin.etudiants.index', compact('etudiants'));
-    }
+{
+    $classes = Classe::with('filiere')->get();
+    $selectedClasse = request('classe_id');
+
+    $etudiants = Etudiant::with(['user', 'classe', 'filiere'])
+        ->when($selectedClasse, function($query) use ($selectedClasse) {
+            $query->where('classe_id', $selectedClasse);
+        })
+        ->latest()
+        ->paginate(15);
+
+    return view('admin.etudiants.index', compact('etudiants', 'classes', 'selectedClasse'));
+}
 
     public function create()
 {

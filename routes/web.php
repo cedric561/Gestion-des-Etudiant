@@ -14,14 +14,12 @@ Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 
 Route::get('/register', [RegisterController::class, 'showRegistrationForm'])->name('register');
 Route::post('/register', [RegisterController::class, 'register']);
-Route::prefix('admin')
-    ->middleware(['auth', 'admin'])
-    ->group(function () {
+
+Route::prefix('admin')->middleware(['auth', 'admin'])->group(function () {
 
         Route::get('/dashboard', [App\Http\Controllers\Admin\DashboardController::class, 'index'])
              ->name('admin.dashboard');
 
-        // Gestion des Années Académiques
         Route::get('/annees', [App\Http\Controllers\Admin\AnneeAcademiqueController::class, 'index'])
              ->name('admin.annees.index');
         Route::post('/annees', [App\Http\Controllers\Admin\AnneeAcademiqueController::class, 'store'])
@@ -29,7 +27,6 @@ Route::prefix('admin')
         Route::post('/annee/active', [App\Http\Controllers\Admin\AnneeAcademiqueController::class, 'setActive'])
              ->name('admin.annee.active');
 
-        // Ressources principales
         Route::resource('filieres', App\Http\Controllers\Admin\FiliereController::class)
              ->names('admin.filieres');
         Route::resource('classes', App\Http\Controllers\Admin\ClasseController::class)
@@ -49,17 +46,11 @@ Route::prefix('admin')
         Route::resource('notes', App\Http\Controllers\Admin\NoteController::class)
              ->names('admin.notes');
 
-        // Gestion des Administrateurs
-Route::resource('admins', App\Http\Controllers\Admin\AdminController::class)
-     ->names('admin.admins')
-     ->only(['index', 'create', 'store', 'destroy']);
-    });
+        Route::resource('admins', App\Http\Controllers\Admin\AdminController::class)->names('admin.admins')->only(['index', 'create', 'store', 'destroy']);
+});
 
 
-// ====================== ESPACE PROFESSEUR ======================
-Route::prefix('professeur')
-    ->middleware(['auth', 'professeur'])
-    ->group(function () {
+Route::prefix('professeur')->middleware(['auth', 'professeur'])->group(function () {
 
         Route::get('/dashboard', [App\Http\Controllers\Admin\ProfesseurController::class, 'dashboard'])
              ->name('professeur.dashboard');
@@ -73,7 +64,6 @@ Route::prefix('professeur')
         Route::get('/emploi-du-temps', [App\Http\Controllers\Admin\ProfesseurController::class, 'emploiDuTemps'])
              ->name('professeur.emploi.index');
 
-        // Gestion des notes
         Route::get('/notes/create', [App\Http\Controllers\Admin\NoteController::class, 'createForProf'])
              ->name('professeur.notes.create');
 
@@ -82,12 +72,10 @@ Route::prefix('professeur')
 
         Route::post('/notes', [App\Http\Controllers\Admin\NoteController::class, 'storeForProf'])
              ->name('professeur.notes.store');
-    });
+});
 
 
-Route::prefix('etudiant')
-    ->middleware(['auth', 'etudiant'])
-    ->group(function () {
+Route::prefix('etudiant')->middleware(['auth', 'etudiant'])->group(function () {
 
         Route::get('/dashboard', [App\Http\Controllers\Admin\EtudiantController::class, 'dashboard'])
              ->name('etudiant.dashboard');
@@ -103,4 +91,4 @@ Route::prefix('etudiant')
 
         Route::get('/mes-informations', [App\Http\Controllers\Admin\EtudiantController::class, 'mesInformations'])
              ->name('etudiant.informations');
-    });
+});

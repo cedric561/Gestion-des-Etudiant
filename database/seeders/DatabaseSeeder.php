@@ -15,14 +15,11 @@ class DatabaseSeeder extends Seeder
 {
     public function run()
     {
-        $this->command->info('Début du Seed...');
 
-        // Année Académique
         $annee = AnneeAcademique::firstOrCreate([
             'libelle' => '2026-2027'
         ], ['active' => true]);
 
-        // Filières
         $filieres = Filiere::factory(5)->create();
 
        $classes = collect();
@@ -37,7 +34,6 @@ class DatabaseSeeder extends Seeder
         }
 
 
-        $this->command->info(' Création des Professeurs...');
         $professeurs = User::factory(12)->create(['role' => 'professeur']);
         foreach ($professeurs as $user) {
             Professeur::create([
@@ -46,8 +42,6 @@ class DatabaseSeeder extends Seeder
             ]);
         }
 
-        // Étudiants
-        $this->command->info(' Création des Étudiants...');
         $etudiants = User::factory(60)->create(['role' => 'etudiant']);
         foreach ($etudiants as $user) {
             Etudiant::create([
@@ -59,9 +53,7 @@ class DatabaseSeeder extends Seeder
             ]);
         }
 
-        // Matières
         Matiere::factory(15)->create();
 
-        $this->command->info(' Seed terminé avec succès !');
     }
 }

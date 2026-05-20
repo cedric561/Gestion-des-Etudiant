@@ -105,13 +105,11 @@ class ProfesseurController extends Controller
 
     $anneeActive = \App\Models\AnneeAcademique::where('active', true)->first();
 
-    // ==================== MES COURS ====================
     $cours = $professeur->cours()
         ->with(['matiere', 'classe'])
         ->where('annee_academique_id', $anneeActive?->id)
         ->get();
 
-    // ==================== EMPLOI DU TEMPS ====================
     $emplois = EmploiDuTemps::with(['cours.matiere', 'cours.classe'])
         ->whereHas('cours', function ($q) use ($professeur, $anneeActive) {
             $q->where('professeur_id', $professeur->id)
@@ -121,7 +119,6 @@ class ProfesseurController extends Controller
         ->orderBy('heure_debut')
         ->get();
 
-    // ==================== NOMBRE D'ÉTUDIANTS ====================
     $totalEtudiants = Etudiant::whereIn('classe_id', function($query) use ($professeur, $anneeActive) {
         $query->select('classe_id')
               ->from('cours')
@@ -132,7 +129,7 @@ class ProfesseurController extends Controller
     return view('professeur.dashboard', compact(
         'cours',
         'emplois',
-        'totalEtudiants'   // ← Ajout important
+        'totalEtudiants'   
     ));
 }
     public function mesEtudiants()

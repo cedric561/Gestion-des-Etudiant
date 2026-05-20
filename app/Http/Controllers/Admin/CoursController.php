@@ -15,12 +15,23 @@ use Illuminate\Http\Request;
 class CoursController extends Controller
 {
     public function index()
-    {
-        $cours = Cours::with(['matiere', 'professeur.user', 'classe', 'salle'])
-                      ->latest()
-                      ->paginate(15);
-        return view('admin.cours.index', compact('cours'));
-    }
+{
+    $anneeActive = \App\Models\AnneeAcademique::where('active', true)->first();
+
+    $professeurs = \App\Models\Professeur::with('user')->get();
+
+    $selectedProfesseur = request('professeur_id');
+
+    $cours = Cours::with(['matiere', 'professeur.user', 'classe', 'salle'])
+        ->where('annee_academique_id', $anneeActive?->id)
+        ->when($selectedProfesseur, function($query) use ($selectedProfesseur) {
+            $query->where('professeur_id', $selectedProfesseur);
+        })
+        ->latest()
+        ->paginate(15);
+
+    return view('admin.cours.index', compact('cours', 'professeurs', 'selectedProfesseur'));
+}
 
     public function create()
     {

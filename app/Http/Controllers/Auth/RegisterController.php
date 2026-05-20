@@ -25,14 +25,12 @@ class RegisterController extends Controller
             'role'     => 'required|in:etudiant,professeur,admin',
         ]);
 
-        // Sécurité : Seul un admin connecté peut créer un autre admin
         if ($request->role === 'admin') {
             if (!auth()->check() || !auth()->user()->isAdmin()) {
                 return back()->withErrors(['role' => 'Vous n\'avez pas le droit de créer un administrateur.']);
             }
         }
 
-        // Vérifier si c'est le premier utilisateur du système
         $isFirstUser = User::count() === 0;
 
         DB::beginTransaction();
@@ -44,17 +42,14 @@ class RegisterController extends Controller
                 'role'     => $isFirstUser ? 'admin' : $request->role,
             ]);
 
-            // Création de l'année académique par défaut pour le premier admin
             if ($isFirstUser) {
                 $this->createDefaultAcademicYear();
             }
 
             DB::commit();
 
-            // Connexion automatique après inscription
             auth()->login($user);
 
-            // Redirection selon le rôle
             if ($user->isAdmin()) {
                 return redirect()->route('admin.dashboard')
                                  ->with('success', 'Administrateur créé avec succès.');
