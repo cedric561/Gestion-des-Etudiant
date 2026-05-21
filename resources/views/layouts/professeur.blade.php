@@ -3,20 +3,18 @@
 @section('sidebar')
 <div class="bg-gradient-to-b from-gray-950 to-gray-900 text-white h-screen w-72 flex-shrink-0 flex flex-col shadow-2xl">
 
-    <!-- Header / Logo -->
     <div class="p-6 border-b border-gray-800">
         <div class="flex items-center gap-4">
             <div class="w-12 h-12 bg-blue-600 rounded-2xl flex items-center justify-center shadow-lg">
                 <i class="bi bi-mortarboard-fill text-3xl"></i>
             </div>
             <div>
-                <h1 class="text-3xl font-bold tracking-tight text-white">EduGest</h1>
+                <h1 class="text-3xl font-bold tracking-tight text-white">MonEcole</h1>
                 <p class="text-blue-400 text-xs font-medium -mt-1">Espace Professeur</p>
             </div>
         </div>
     </div>
 
-    <!-- Navigation -->
     <nav class="flex-1 overflow-y-auto py-8 px-4 custom-scrollbar">
         <ul class="space-y-2">
             <li>
@@ -64,7 +62,6 @@
         </ul>
     </nav>
 
-    <!-- Footer Déconnexion -->
     <div class="p-4 border-t border-gray-800 mt-auto">
         <a href="{{ route('logout') }}"
            onclick="event.preventDefault(); document.getElementById('logout-form').submit();"
@@ -80,7 +77,6 @@
     @yield('prof-content')
 @endsection
 
-<!-- Logout Form -->
 <form id="logout-form" action="{{ route('logout') }}" method="POST" class="d-none">
     @csrf
 </form>

@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', 'Nouvelle Année Académique - EduGest')
+@section('title', 'Nouvelle Année Académique - MonEcole')
 
 @section('content')
 <div class="container-fluid">

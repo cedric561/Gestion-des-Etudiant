@@ -9,7 +9,7 @@
                 <i class="bi bi-mortarboard-fill text-3xl"></i>
             </div>
             <div>
-                <h1 class="text-3xl font-bold tracking-tight text-white">EduGest</h1>
+                <h1 class="text-3xl font-bold tracking-tight text-white">MonEcole</h1>
                 <p class="text-indigo-400 text-xs font-medium -mt-1">Administration</p>
             </div>
         </div>

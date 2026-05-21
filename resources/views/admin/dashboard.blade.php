@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', 'Dashboard - EduGest')
+@section('title', 'Dashboard - MonEcole')
 
 @section('admin-content')
 <div class="max-w-7xl mx-auto">
@@ -8,7 +8,7 @@
     <!-- Header -->
     <div class="mb-10">
         <h1 class="text-4xl font-bold text-gray-800">
-            Bienvenue, <span class="text-indigo-600">{{ auth()->user()->name }}</span> 
+            Bienvenue, <span class="text-indigo-600">{{ auth()->user()->name }}</span>
         </h1>
         <p class="text-gray-600 mt-2">
             Année Académique :

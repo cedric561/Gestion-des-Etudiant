@@ -31,6 +31,33 @@ class EtudiantController extends Controller
     return view('admin.etudiants.index', compact('etudiants', 'classes', 'selectedClasse'));
 }
 
+
+// ====================== LISTE DES ANNÉES ACADÉMIQUES ======================
+public function indexByAnnee()
+{
+    $annees = AnneeAcademique::withCount('etudiants')  // Compte le nombre d'étudiants par année
+                ->orderBy('libelle', 'desc')
+                ->get();
+
+    return view('admin.etudiants.by-annee', compact('annees'));
+}
+
+// ====================== ÉTUDIANTS D'UNE ANNÉE SPÉCIFIQUE ======================
+public function etudiantsByAnnee(AnneeAcademique $annee)
+{
+    $etudiants = Etudiant::with(['user', 'classe', 'filiere'])
+        ->where('annee_academique_id', $annee->id)
+        ->latest()
+        ->paginate(20);
+
+    return view('admin.etudiants.show-by-annee', compact('annee', 'etudiants'));
+}
+
+
+
+
+
+
     public function create()
 {
     $classes = Classe::with('filiere')->get();

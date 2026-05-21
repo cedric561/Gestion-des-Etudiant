@@ -1,6 +1,6 @@
 @extends('layouts.professeur')
 
-@section('title', 'Dashboard Professeur - EduGest')
+@section('title', 'Dashboard Professeur - MonEcole')
 
 @section('prof-content')
 <div class="max-w-7xl mx-auto">

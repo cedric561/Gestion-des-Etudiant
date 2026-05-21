@@ -1,6 +1,6 @@
 @extends('layouts.etudiant')
 
-@section('title', 'Mes Notes - EduGest')
+@section('title', 'Mes Notes - MonEcole')
 
 @section('etudiant-content')
 <div class="max-w-7xl mx-auto">

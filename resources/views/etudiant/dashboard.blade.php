@@ -1,13 +1,13 @@
 @extends('layouts.etudiant')
 
-@section('title', 'Mon Espace - EduGest')
+@section('title', 'Mon Espace - MonEcole')
 
 @section('etudiant-content')
 <div class="max-w-7xl mx-auto">
 
     <div class="mb-12">
         <h1 class="text-5xl font-bold text-gray-800">
-            Bonjour, <span class="text-blue-600">{{ auth()->user()->name }}</span> 👋
+            Bonjour, <span class="text-blue-600">{{ auth()->user()->name }}</span>
         </h1>
         <p class="text-xl text-gray-600 mt-3">Voici un aperçu de ton semestre</p>
     </div>

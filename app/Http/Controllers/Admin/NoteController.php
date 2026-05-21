@@ -7,29 +7,65 @@ use App\Models\Note;
 use App\Models\Etudiant;
 use App\Models\Cours;
 use App\Models\AnneeAcademique;
+use App\Models\Classe;
 use Illuminate\Http\Request;
 
 class NoteController extends Controller
 {
-    public function index()
+
+// ====================== ADMIN : LISTE DES CLASSES (Cartes) ======================
+public function index()
 {
-    $anneeActive = \App\Models\AnneeAcademique::where('active', true)->first();
-    $classes = \App\Models\Classe::all();           
-    $selectedClasse = request('classe_id');
+    $anneeActive = AnneeAcademique::where('active', true)->first();
 
-    $notes = Note::with(['etudiant.user', 'cours.matiere', 'cours.classe'])
-        ->whereHas('cours', function($query) use ($anneeActive, $selectedClasse) {
-            $query->where('annee_academique_id', $anneeActive?->id);
+    $classes = Classe::with('filiere')
+        ->where('annee_academique_id', $anneeActive?->id)
+        ->get();
 
-            if ($selectedClasse) {
-                $query->where('classe_id', $selectedClasse);
-            }
+    return view('admin.notes.index', compact('classes'));
+}
+
+public function notesByClasseAdmin(Classe $classe)
+{
+    $anneeActive = AnneeAcademique::where('active', true)->first();
+
+    $notes = Note::with(['etudiant.user', 'cours.matiere', 'cours.professeur.user'])
+        ->whereHas('cours', function($query) use ($classe, $anneeActive) {
+            $query->where('classe_id', $classe->id)
+                  ->where('annee_academique_id', $anneeActive?->id);
         })
         ->latest()
-        ->paginate(20);
+        ->get();
 
-    return view('admin.notes.index', compact('notes', 'classes', 'selectedClasse'));
+    $notesSem1 = $notes->where('semestre', 'Semestre 1');
+    $notesSem2 = $notes->where('semestre', 'Semestre 2');
+
+    return view('admin.notes.show-by-classe', compact('classe', 'notesSem1', 'notesSem2'));
 }
+
+
+public function notesByClasse(Classe $classe)
+{
+    $professeur = auth()->user()->professeur;
+    $anneeActive = AnneeAcademique::where('active', true)->first();
+
+    $notes = Note::with(['etudiant.user', 'cours.matiere'])
+        ->whereHas('cours', function($query) use ($classe, $professeur, $anneeActive) {
+            $query->where('classe_id', $classe->id)
+                  ->where('professeur_id', $professeur->id)
+                  ->where('annee_academique_id', $anneeActive?->id);
+        })
+        ->latest()
+        ->get();
+
+    // Séparation par semestre
+    $notesSem1 = $notes->where('semestre', 'Semestre 1');
+    $notesSem2 = $notes->where('semestre', 'Semestre 2');
+
+    return view('professeur.notes.show-by-classe', compact('classe', 'notesSem1', 'notesSem2'));
+}
+
+
 
     public function create()
     {
@@ -132,24 +168,28 @@ class NoteController extends Controller
     return redirect()->back()->with('success', 'Note ajoutée avec succès.');
 }
 
+
+
 public function mesNotes()
 {
     $professeur = auth()->user()->professeur;
-
     if (!$professeur) {
-        abort(403, 'Accès refusé');
+        abort(403);
     }
 
     $anneeActive = AnneeAcademique::where('active', true)->first();
 
-    $notes = Note::with(['etudiant.user', 'cours.matiere', 'cours.classe'])
-                 ->join('cours', 'notes.cours_id', '=', 'cours.id')
-                 ->where('cours.professeur_id', $professeur->id)
-                 ->where('cours.annee_academique_id', $anneeActive?->id)
-                 ->select('notes.*')
-                 ->latest('notes.created_at')
-                 ->paginate(8);
+    $classes = Classe::with('filiere')
+        ->whereIn('id', function ($query) use ($professeur, $anneeActive) {
+            $query->select('classe_id')
+                  ->from('cours')
+                  ->where('professeur_id', $professeur->id)
+                  ->where('annee_academique_id', $anneeActive?->id);
+        })
+        ->get();
 
-    return view('professeur.notes.index', compact('notes'));
+    return view('professeur.notes.index', compact('classes'));
 }
+
+
 }

@@ -1,38 +1,71 @@
 @extends('layouts.professeur')
 
-@section('title', 'Emploi du Temps - EduGest')
+@section('title', 'Mon Emploi du Temps')
 
 @section('prof-content')
 <div class="max-w-7xl mx-auto">
-    <h1 class="text-3xl font-bold mb-8">Mon Emploi du Temps</h1>
+    
+    <div class="mb-10">
+        <h1 class="text-3xl font-bold text-gray-800">Mon Emploi du Temps</h1>
+        <p class="text-gray-600 mt-1">
+            Année Académique : <strong>{{ $anneeActive->libelle ?? '—' }}</strong>
+        </p>
+    </div>
 
-    <div class="bg-white rounded-3xl shadow overflow-hidden">
-        <table class="w-full">
-            <thead class="bg-gray-50">
-                <tr>
-                    <th class="px-6 py-5 text-left">Jour</th>
-                    <th class="px-6 py-5 text-left">Horaire</th>
-                    <th class="px-6 py-5 text-left">Matière</th>
-                    <th class="px-6 py-5 text-left">Classe</th>
-                    <th class="px-6 py-5 text-left">Salle</th>
+    <!-- Tableau Grille Hebdomadaire -->
+    <div class="bg-white rounded-3xl shadow overflow-x-auto">
+        <table class="w-full min-w-[950px] border-collapse">
+            <thead>
+                <tr class="bg-gray-50">
+                    <th class="px-4 py-5 text-left w-28 border-r bg-gray-50 font-semibold">Heure</th>
+                    <th class="px-4 py-5 text-center border-r font-semibold">Lundi</th>
+                    <th class="px-4 py-5 text-center border-r font-semibold">Mardi</th>
+                    <th class="px-4 py-5 text-center border-r font-semibold">Mercredi</th>
+                    <th class="px-4 py-5 text-center border-r font-semibold">Jeudi</th>
+                    <th class="px-4 py-5 text-center border-r font-semibold">Vendredi</th>
+                    <th class="px-4 py-5 text-center font-semibold">Samedi</th>
                 </tr>
             </thead>
-            <tbody class="divide-y">
-                @forelse($emplois as $emp)
-                <tr class="hover:bg-gray-50">
-                    <td class="px-6 py-5 font-semibold">{{ $emp->jour }}</td>
-                    <td class="px-6 py-5">{{ $emp->heure_debut }} - {{ $emp->heure_fin }}</td>
-                    <td class="px-6 py-5 font-medium">{{ $emp->cours->matiere->nom }}</td>
-                    <td class="px-6 py-5">{{ $emp->cours->classe->nom }}</td>
-                    <td class="px-6 py-5 text-gray-600">{{ $emp->cours->salle->nom ?? '—' }}</td>
-                </tr>
-                @empty
-                <tr>
-                    <td colspan="5" class="text-center py-20 text-gray-500">
-                        Aucun cours programmé pour le moment
+            <tbody class="text-sm">
+                @php
+                    $heures = ['08:00', '09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00'];
+                    $jours = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
+                @endphp
+
+                @foreach($heures as $heure)
+                <tr class="border-t hover:bg-gray-50">
+                    <td class="px-4 py-5 font-medium border-r bg-gray-50">
+                        {{ $heure }} - {{ substr($heure, 0, 2) + 1 }}:00
                     </td>
+                    
+                    @foreach($jours as $jour)
+                        @php
+                            $creneau = $emplois->where('jour', $jour)
+                                              ->where('heure_debut', '<=', $heure.':00')
+                                              ->where('heure_fin', '>', $heure.':00')
+                                              ->first();
+                        @endphp
+                        
+                        <td class="px-4 py-5 border-r min-h-[85px] align-top {{ $creneau ? 'bg-blue-50' : '' }}">
+                            @if($creneau)
+                                <div class="text-xs leading-tight">
+                                    <p class="font-semibold text-blue-700">
+                                        {{ $creneau->cours->matiere->nom ?? '—' }}
+                                    </p>
+                                    <p class="text-gray-600">
+                                        {{ $creneau->cours->classe->nom ?? '—' }}
+                                    </p>
+                                    <p class="text-gray-500">
+                                        {{ $creneau->cours->salle->nom ?? '—' }}
+                                    </p>
+                                </div>
+                            @else
+                                <span class="text-gray-300 text-xs">—</span>
+                            @endif
+                        </td>
+                    @endforeach
                 </tr>
-                @endforelse
+                @endforeach
             </tbody>
         </table>
     </div>
