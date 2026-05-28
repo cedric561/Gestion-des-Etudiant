@@ -17,118 +17,120 @@ use Illuminate\Support\Carbon;
 class EtudiantController extends Controller
 {
     public function index()
-{
-    $classes = Classe::with('filiere')->get();
-    $selectedClasse = request('classe_id');
+    {
+        $classes = Classe::with('filiere')->get();
+        $selectedClasse = request('classe_id');
 
-    $etudiants = Etudiant::with(['user', 'classe', 'filiere'])
-        ->when($selectedClasse, function($query) use ($selectedClasse) {
-            $query->where('classe_id', $selectedClasse);
-        })
-        ->latest()
-        ->paginate(15);
+        $etudiants = Etudiant::with(['user', 'classe', 'filiere'])
+            ->when($selectedClasse, function($query) use ($selectedClasse) {
+                $query->where('classe_id', $selectedClasse);
+            })
+            ->latest()
+            ->paginate(15);
 
-    return view('admin.etudiants.index', compact('etudiants', 'classes', 'selectedClasse'));
-}
+        return view('admin.etudiants.index', compact('etudiants', 'classes', 'selectedClasse'));
+    }
 
+    public function indexByAnnee()
+    {
+        $annees = AnneeAcademique::withCount('etudiants')
+                    ->latest()
+                    ->get();
 
-// ====================== LISTE DES ANNÉES ACADÉMIQUES ======================
-public function indexByAnnee()
-{
-    $annees = AnneeAcademique::withCount('etudiants')  // Compte le nombre d'étudiants par année
-                ->orderBy('libelle', 'desc')
-                ->get();
+        return view('admin.etudiants.by-annee', compact('annees'));
+    }
 
-    return view('admin.etudiants.by-annee', compact('annees'));
-}
+    public function classesByAnnee(AnneeAcademique $annee)
+    {
+        $classes = Classe::with(['filiere'])
+            ->where('annee_academique_id', $annee->id)
+            ->withCount('etudiants')
+            ->get();
 
-// ====================== ÉTUDIANTS D'UNE ANNÉE SPÉCIFIQUE ======================
-public function etudiantsByAnnee(AnneeAcademique $annee)
-{
-    $etudiants = Etudiant::with(['user', 'classe', 'filiere'])
-        ->where('annee_academique_id', $annee->id)
-        ->latest()
-        ->paginate(20);
+        return view('admin.etudiants.classes-by-annee', compact('annee', 'classes'));
+    }
 
-    return view('admin.etudiants.show-by-annee', compact('annee', 'etudiants'));
-}
+    public function etudiantsByClasse(Classe $classe)
+    {
+        $etudiants = Etudiant::with(['user', 'filiere'])
+            ->where('classe_id', $classe->id)
+            ->latest()
+            ->paginate(20);
 
-
-
-
-
+        return view('admin.etudiants.show-by-classe', compact('classe', 'etudiants'));
+    }
 
     public function create()
 {
-    $classes = Classe::with('filiere')->get();
-    $filieres = Filiere::all();
-
     $anneeActive = AnneeAcademique::where('active', true)->first();
+
+    // Filtrer les classes par l'année académique active
+    $classes = Classe::with('filiere')
+        ->where('annee_academique_id', $anneeActive?->id)
+        ->get();
+
+    $filieres = Filiere::all();
 
     return view('admin.etudiants.create', compact('classes', 'filieres', 'anneeActive'));
 }
 
     public function store(Request $request)
-{
-    $request->validate([
-        'name'       => 'required|string|max:255',
-        'email'      => 'required|email|unique:users,email',
-        'password'   => 'required|string|min:6',
-        'classe_id'  => 'required|exists:classes,id',
-    ]);
-
-    $anneeActive = AnneeAcademique::where('active', true)->first();
-
-    if (!$anneeActive) {
-        return back()->withErrors(['error' => 'Aucune année académique active trouvée.']);
-    }
-
-    DB::beginTransaction();
-    try {
-        // Création du compte utilisateur
-        $user = User::create([
-            'name'     => $request->name,
-            'email'    => $request->email,
-            'password' => Hash::make($request->password),
-            'role'     => 'etudiant',
+    {
+        $request->validate([
+            'name'       => 'required|string|max:255',
+            'email'      => 'required|email|unique:users,email',
+            'password'   => 'required|string|min:6',
+            'classe_id'  => 'required|exists:classes,id',
         ]);
 
-        // Création du profil étudiant
-        Etudiant::create([
-            'user_id'              => $user->id,
-            'classe_id'            => $request->classe_id,
-            'filiere_id'           => Classe::find($request->classe_id)->filiere_id,
-            'annee_academique_id'  => $anneeActive->id,   // ← Très important
-            'matricule'            => $this->generateMatricule(Classe::find($request->classe_id)),
-        ]);
+        $anneeActive = AnneeAcademique::where('active', true)->first();
+        if (!$anneeActive) {
+            return back()->withErrors(['error' => 'Aucune année académique active trouvée.']);
+        }
 
-        DB::commit();
+        DB::beginTransaction();
+        try {
+            $user = User::create([
+                'name'     => $request->name,
+                'email'    => $request->email,
+                'password' => Hash::make($request->password),
+                'role'     => 'etudiant',
+            ]);
 
-        return redirect()->route('admin.etudiants.index')
-                         ->with('success', 'Étudiant ajouté avec succès !');
+            Etudiant::create([
+                'user_id'              => $user->id,
+                'classe_id'            => $request->classe_id,
+                'filiere_id'           => Classe::find($request->classe_id)->filiere_id,
+                'annee_academique_id'  => $anneeActive->id,
+                'matricule'            => $this->generateMatricule(Classe::find($request->classe_id)),
+            ]);
 
-    } catch (\Exception $e) {
-        DB::rollBack();
-        return back()->withErrors(['error' => 'Erreur lors de l\'ajout : ' . $e->getMessage()]);
+            DB::commit();
+            return redirect()->route('admin.etudiants.index')
+                             ->with('success', 'Étudiant ajouté avec succès !');
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return back()->withErrors(['error' => 'Erreur lors de l\'ajout : ' . $e->getMessage()]);
+        }
     }
-}
 
-    public function dashboard()
+public function dashboard()
 {
     $etudiant = auth()->user()->etudiant;
-
     if (!$etudiant) {
         abort(403);
     }
 
     $anneeActive = AnneeAcademique::where('active', true)->first();
 
+    // Dernières notes
     $notes = $etudiant->notes()
                       ->with(['cours.matiere'])
                       ->latest()
                       ->take(10)
                       ->get();
 
+    // Emplois du temps complet
     $emplois = EmploiDuTemps::with(['cours.matiere', 'cours.professeur.user', 'cours.salle'])
                 ->whereHas('cours', function($q) use ($etudiant, $anneeActive) {
                     $q->where('classe_id', $etudiant->classe_id)
@@ -138,19 +140,23 @@ public function etudiantsByAnnee(AnneeAcademique $annee)
                 ->orderBy('heure_debut')
                 ->get();
 
-    $coursCetteSemaine = EmploiDuTemps::whereHas('cours', function($q) use ($etudiant, $anneeActive) {
+    // Nombre de matières
+    $matieresCount = \App\Models\Matiere::whereHas('cours', function($q) use ($etudiant, $anneeActive) {
         $q->where('classe_id', $etudiant->classe_id)
           ->where('annee_academique_id', $anneeActive?->id);
-    })
-    ->whereBetween('created_at', [Carbon::now()->startOfWeek(), Carbon::now()->endOfWeek()])
-    ->count();
+    })->count();
 
+    // ==================== PROCHAIN COURS (Version améliorée) ====================
     $prochainCours = EmploiDuTemps::with(['cours.matiere', 'cours.salle'])
         ->whereHas('cours', function($q) use ($etudiant, $anneeActive) {
             $q->where('classe_id', $etudiant->classe_id)
               ->where('annee_academique_id', $anneeActive?->id);
         })
-        ->where('jour', '>=', Carbon::now()->locale('fr')->isoFormat('dddd'))
+        ->where(function($query) {
+            $today = Carbon::now()->locale('fr')->isoFormat('dddd');
+            $query->where('jour', '>=', $today)
+                  ->orWhereIn('jour', ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi']); // Sécurité pour le week-end
+        })
         ->orderByRaw("FIELD(jour, 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi')")
         ->orderBy('heure_debut')
         ->first();
@@ -158,11 +164,10 @@ public function etudiantsByAnnee(AnneeAcademique $annee)
     return view('etudiant.dashboard', compact(
         'notes',
         'emplois',
-        'coursCetteSemaine',
+        'matieresCount',
         'prochainCours'
     ));
 }
-
     public function mesNotes()
     {
         $etudiant = auth()->user()->etudiant;
@@ -170,6 +175,7 @@ public function etudiantsByAnnee(AnneeAcademique $annee)
                           ->with(['cours.matiere', 'cours.classe'])
                           ->latest()
                           ->paginate(15);
+
         return view('etudiant.notes.index', compact('notes'));
     }
 
@@ -188,11 +194,9 @@ public function etudiantsByAnnee(AnneeAcademique $annee)
         return view('etudiant.emploi.index', compact('emplois'));
     }
 
-
     private function generateMatricule($classe)
     {
         $classCode = strtoupper($classe->niveau ?? $classe->nom);
-
         $lastEtudiant = Etudiant::where('matricule', 'LIKE', '%-' . $classCode)
                                 ->orderBy('matricule', 'desc')
                                 ->first();
@@ -211,7 +215,6 @@ public function etudiantsByAnnee(AnneeAcademique $annee)
     {
         $etudiant->user->delete();
         $etudiant->delete();
-
         return back()->with('success', 'Étudiant supprimé avec succès.');
     }
 }

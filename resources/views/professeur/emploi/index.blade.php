@@ -1,73 +1,60 @@
 @extends('layouts.professeur')
 
-@section('title', 'Mon Emploi du Temps')
+@section('title', 'Mon Emploi du Temps - EduGest')
 
 @section('prof-content')
-<div class="max-w-7xl mx-auto">
-    
-    <div class="mb-10">
+
+<div class="max-w-7xl mx-auto px-4 py-8">
+    <div class="mb-8">
         <h1 class="text-3xl font-bold text-gray-800">Mon Emploi du Temps</h1>
-        <p class="text-gray-600 mt-1">
-            Année Académique : <strong>{{ $anneeActive->libelle ?? '—' }}</strong>
-        </p>
+        <p class="text-gray-600">Toutes mes heures de cours (toutes classes confondues)</p>
     </div>
 
-    <!-- Tableau Grille Hebdomadaire -->
-    <div class="bg-white rounded-3xl shadow overflow-x-auto">
-        <table class="w-full min-w-[950px] border-collapse">
-            <thead>
-                <tr class="bg-gray-50">
-                    <th class="px-4 py-5 text-left w-28 border-r bg-gray-50 font-semibold">Heure</th>
-                    <th class="px-4 py-5 text-center border-r font-semibold">Lundi</th>
-                    <th class="px-4 py-5 text-center border-r font-semibold">Mardi</th>
-                    <th class="px-4 py-5 text-center border-r font-semibold">Mercredi</th>
-                    <th class="px-4 py-5 text-center border-r font-semibold">Jeudi</th>
-                    <th class="px-4 py-5 text-center border-r font-semibold">Vendredi</th>
-                    <th class="px-4 py-5 text-center font-semibold">Samedi</th>
-                </tr>
-            </thead>
-            <tbody class="text-sm">
-                @php
-                    $heures = ['08:00', '09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00'];
-                    $jours = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
-                @endphp
+    @if($emplois->isEmpty())
+        <div class="bg-white rounded-3xl p-20 text-center text-gray-500">
+            Aucun créneau d'emploi du temps n'a été ajouté pour vos cours.
+        </div>
+    @else
+        <div class="bg-white rounded-3xl shadow overflow-hidden">
+            <table class="w-full">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-6 py-4 text-left w-40">Heure</th>
+                        <th class="px-6 py-4 text-center">Lundi</th>
+                        <th class="px-6 py-4 text-center">Mardi</th>
+                        <th class="px-6 py-4 text-center">Mercredi</th>
+                        <th class="px-6 py-4 text-center">Jeudi</th>
+                        <th class="px-6 py-4 text-center">Vendredi</th>
+                        <th class="px-6 py-4 text-center">Samedi</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y">
+                    @php
+                        $grouped = $emplois->groupBy(function($item){
+                            return $item->heure_debut .' - '. $item->heure_fin;
+                        });
+                    @endphp
 
-                @foreach($heures as $heure)
-                <tr class="border-t hover:bg-gray-50">
-                    <td class="px-4 py-5 font-medium border-r bg-gray-50">
-                        {{ $heure }} - {{ substr($heure, 0, 2) + 1 }}:00
-                    </td>
-                    
-                    @foreach($jours as $jour)
-                        @php
-                            $creneau = $emplois->where('jour', $jour)
-                                              ->where('heure_debut', '<=', $heure.':00')
-                                              ->where('heure_fin', '>', $heure.':00')
-                                              ->first();
-                        @endphp
-                        
-                        <td class="px-4 py-5 border-r min-h-[85px] align-top {{ $creneau ? 'bg-blue-50' : '' }}">
-                            @if($creneau)
-                                <div class="text-xs leading-tight">
-                                    <p class="font-semibold text-blue-700">
-                                        {{ $creneau->cours->matiere->nom ?? '—' }}
-                                    </p>
-                                    <p class="text-gray-600">
-                                        {{ $creneau->cours->classe->nom ?? '—' }}
-                                    </p>
-                                    <p class="text-gray-500">
-                                        {{ $creneau->cours->salle->nom ?? '—' }}
-                                    </p>
-                                </div>
-                            @else
-                                <span class="text-gray-300 text-xs">—</span>
-                            @endif
-                        </td>
+                    @foreach($grouped as $horaire => $slots)
+                    <tr class="hover:bg-gray-50">
+                        <td class="px-6 py-5 font-medium border-r">{{ $horaire }}</td>
+                        @foreach(['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'] as $jour)
+                            <td class="px-6 py-5 text-center border-r last:border-r-0 min-h-[80px]">
+                                @foreach($slots->where('jour', $jour) as $emploi)
+                                    <div class="bg-blue-50 rounded-2xl p-3 mb-2 text-left">
+                                        <strong class="text-blue-700">{{ $emploi->cours->matiere->nom }}</strong><br>
+                                        <small>{{ $emploi->cours->classe->nom }}</small><br>
+                                        <small class="text-gray-500">{{ $emploi->cours->salle->nom ?? '—' }}</small>
+                                    </div>
+                                @endforeach
+                            </td>
+                        @endforeach
+                    </tr>
                     @endforeach
-                </tr>
-                @endforeach
-            </tbody>
-        </table>
-    </div>
+                </tbody>
+            </table>
+        </div>
+    @endif
 </div>
+
 @endsection

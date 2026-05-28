@@ -1,46 +1,75 @@
 @extends('layouts.admin')
 
-@section('title', 'Notes par Classe - EduGest')
+@section('title', 'Gestion des Notes - EduGest')
 
 @section('admin-content')
-<div class="max-w-7xl mx-auto px-4 py-8">
+
+<div class="max-w-7xl mx-auto px-4 py-10">
+
+    <!-- HEADER -->
     <div class="mb-10">
-        <h1 class="text-3xl font-bold text-gray-800">Gestion des Notes</h1>
-        <p class="text-gray-600 mt-2">Sélectionnez une classe pour consulter les notes par semestre</p>
+        <h1 class="text-3xl font-bold text-gray-800 tracking-tight">
+            Gestion des Notes
+        </h1>
+        <p class="text-gray-600 mt-2">
+            Sélectionnez une classe pour consulter et gérer les notes par semestre
+        </p>
     </div>
 
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+    <!-- GRID DES CLASSES -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+
         @forelse($classes as $classe)
-        <div class="group bg-white border border-gray-200 hover:border-blue-500 hover:shadow-xl rounded-3xl p-6 transition-all duration-300">
-            <div class="flex items-start gap-4">
-                <!-- Icône -->
-                <div class="w-14 h-14 bg-gradient-to-br from-blue-500 to-indigo-600 text-white rounded-2xl flex items-center justify-center text-3xl flex-shrink-0">
-                    📖
+            <div class="group bg-white border border-gray-100 hover:border-blue-300
+                        rounded-3xl p-6 transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
+
+                <!-- En-tête -->
+                <div class="flex items-start justify-between">
+                    <div>
+                        <h3 class="text-lg font-semibold text-gray-800 group-hover:text-blue-600 transition">
+                            {{ $classe->nom }}
+                        </h3>
+                        <p class="text-sm text-gray-500 mt-1">
+                            {{ $classe->filiere->nom ?? 'Filière non définie' }}
+                        </p>
+                    </div>
+
+                    <span class="px-3 py-1 text-xs font-semibold bg-blue-50 text-blue-600 rounded-full">
+                        {{ $classe->niveau ?? '—' }}
+                    </span>
                 </div>
-                
-                <!-- Infos -->
-                <div class="flex-1 min-w-0">
-                    <h3 class="font-semibold text-xl text-gray-800 group-hover:text-blue-600 transition-colors">
-                        {{ $classe->nom }}
-                    </h3>
-                    <p class="text-sm text-gray-500 mt-1 line-clamp-2">
-                        {{ $classe->filiere->nom ?? 'Filière non assignée' }}
+
+                <!-- Année académique -->
+                <div class="mt-6 pt-6 border-t border-gray-100">
+                    <p class="text-xs text-gray-500">Année académique</p>
+                    <p class="font-medium text-gray-700 mt-1">
+                        {{ $classe->anneeAcademique->libelle ?? '2026-2027' }}
                     </p>
                 </div>
-            </div>
 
-            <div class="mt-8">
-                <a href="{{ route('admin.notes.show-by-classe', $classe) }}" 
-                   class="block w-full text-center bg-blue-600 hover:bg-blue-700 text-white font-medium py-4 rounded-2xl transition-all active:scale-95">
-                    Voir les notes
+                <!-- Bouton -->
+                <a href="{{ route('admin.notes.show-by-classe', $classe) }}"
+                   class="mt-8 inline-flex items-center justify-center w-full
+                          bg-white border border-gray-200 text-gray-700
+                          hover:bg-blue-600 hover:text-white hover:border-blue-600
+                          py-3.5 rounded-2xl font-medium transition-all duration-300">
+
+                    Gérer les notes
+                    <i class="fas fa-arrow-right ml-2"></i>
                 </a>
+
             </div>
-        </div>
         @empty
-        <div class="col-span-full bg-white rounded-3xl p-16 text-center border border-dashed border-gray-300">
-            <p class="text-gray-500 text-lg">Aucune classe enregistrée pour cette année académique.</p>
-        </div>
+            <!-- État vide -->
+            <div class="col-span-full bg-white border border-dashed border-gray-300 rounded-3xl py-20 text-center">
+                <i class="fas fa-clipboard-list text-5xl text-gray-300 mb-4"></i>
+                <h3 class="text-xl font-semibold text-gray-700">Aucune classe disponible</h3>
+                <p class="text-gray-500 mt-2">Ajoutez des classes pour commencer à gérer les notes.</p>
+            </div>
         @endforelse
+
     </div>
+
 </div>
+
 @endsection

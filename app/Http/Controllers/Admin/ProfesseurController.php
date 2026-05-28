@@ -10,6 +10,7 @@ use App\Models\Cours;
 use App\Models\EmploiDuTemps;
 use App\Models\AnneeAcademique;
 use Illuminate\Http\Request;
+use App\Models\Classe;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\DB;
 
@@ -33,6 +34,41 @@ class ProfesseurController extends Controller
 
         return view('admin.professeurs.index', compact('professeurs', 'specialites', 'selectedSpecialite'));
     }
+
+
+
+
+    public function etudiantsByClasse(Classe $classe)
+{
+    $professeur = auth()->user()->professeur;
+
+    // Vérification de sécurité : le prof enseigne-t-il dans cette classe ?
+    $enseigne = \App\Models\Cours::where('classe_id', $classe->id)
+                ->where('professeur_id', $professeur->id)
+                ->exists();
+
+    if (!$enseigne) {
+        abort(403, 'Vous n\'enseignez pas dans cette classe.');
+    }
+
+    $etudiants = Etudiant::with(['user', 'filiere'])
+        ->where('classe_id', $classe->id)
+        ->latest()
+        ->paginate(20);
+
+    return view('professeur.etudiants.show-by-classe', compact('classe', 'etudiants'));
+}
+
+
+
+
+
+
+
+
+
+
+
 
     public function create()
     {
@@ -135,30 +171,33 @@ class ProfesseurController extends Controller
                   ->from('cours')
                   ->where('professeur_id', $professeur->id)
                   ->where('annee_academique_id', $anneeActive?->id);
-        })->count();
+        })
+        ->count();
 
         return view('professeur.dashboard', compact('cours', 'emplois', 'totalEtudiants'));
     }
 
     public function mesEtudiants()
-    {
-        $professeur = auth()->user()->professeur;
-        if (!$professeur) abort(403);
-
-        $anneeActive = AnneeAcademique::where('active', true)->first();
-
-        $etudiants = Etudiant::with(['user', 'classe.filiere'])
-            ->whereIn('classe_id', function($query) use ($professeur, $anneeActive) {
-                $query->select('classe_id')
-                      ->from('cours')
-                      ->where('professeur_id', $professeur->id)
-                      ->where('annee_academique_id', $anneeActive?->id);
-            })
-            ->latest()
-            ->paginate(15);
-
-        return view('professeur.etudiants.index', compact('etudiants'));
+{
+    $professeur = auth()->user()->professeur;
+    if (!$professeur) {
+        abort(403);
     }
+
+    $anneeActive = AnneeAcademique::where('active', true)->first();
+
+    $classes = Classe::with(['filiere'])
+        ->whereIn('id', function($query) use ($professeur, $anneeActive) {
+            $query->select('classe_id')
+                  ->from('cours')
+                  ->where('professeur_id', $professeur->id)
+                  ->where('annee_academique_id', $anneeActive?->id);
+        })
+        ->withCount('etudiants')
+        ->get();
+
+    return view('professeur.etudiants.index', compact('classes'));
+}
 
     public function mesCours()
     {
@@ -173,21 +212,30 @@ class ProfesseurController extends Controller
         return view('professeur.cours.index', compact('cours'));
     }
 
-    public function emploiDuTemps()
-    {
-        $professeur = auth()->user()->professeur;
-        $anneeActive = AnneeAcademique::where('active', true)->first();
 
-        $emplois = EmploiDuTemps::with(['cours.matiere', 'cours.classe', 'cours.salle'])
-            ->whereHas('cours', function($q) use ($professeur, $anneeActive) {
-                $q->where('professeur_id', $professeur->id)
-                  ->where('annee_academique_id', $anneeActive?->id);
-            })
-            ->orderByRaw("FIELD(jour, 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi')")
-            ->orderBy('heure_debut')
-            ->get();
+public function emploiDuTemps()
+{
+    $professeur = auth()->user()->professeur;
 
-        return view('professeur.emploi.index', compact('emplois'));
+    if (!$professeur) {
+        abort(403);
     }
-    
+
+    $anneeActive = \App\Models\AnneeAcademique::where('active', true)->first();
+
+    $emplois = \App\Models\EmploiDuTemps::with([
+                    'cours.matiere',
+                    'cours.classe.filiere',
+                    'cours.salle'
+                ])
+                ->whereHas('cours', function ($query) use ($professeur, $anneeActive) {
+                    $query->where('professeur_id', $professeur->id)
+                          ->where('annee_academique_id', $anneeActive?->id);
+                })
+                ->orderByRaw("FIELD(jour, 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi')")
+                ->orderBy('heure_debut')
+                ->get();
+
+    return view('professeur.emploi.index', compact('emplois'));
+}
 }

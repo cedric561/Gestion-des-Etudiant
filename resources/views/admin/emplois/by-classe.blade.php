@@ -8,7 +8,7 @@
     <div class="flex justify-between items-center mb-8">
         <div>
             <h1 class="text-3xl font-bold text-gray-800">Emploi du Temps</h1>
-            <p class="text-gray-600">{{ $classe->nom }} • {{ $classe->filiere->nom ?? '' }}</p>
+            <p class=" fw-bold text-blue-400">{{ $classe->nom }} • {{ $classe->filiere->nom ?? '' }}</p>
         </div>
 
         <a href="{{ route('admin.emplois.create') }}"

@@ -3,176 +3,248 @@
 @section('title', 'Ajouter une Note')
 
 @section('prof-content')
-<div class="max-w-2xl mx-auto">
-    <div class="bg-white rounded-2xl shadow p-8">
-        <h2 class="text-2xl font-bold mb-6">Ajouter une Note</h2>
+
+<div class="max-w-3xl mx-auto px-4 py-10">
+
+    <!-- HEADER -->
+    <div class="mb-10">
+        <h1 class="text-3xl font-bold text-gray-800">Ajouter une Note</h1>
+        <p class="text-gray-600 mt-2">Remplissez les informations de l’évaluation</p>
+    </div>
+
+    <div class="bg-white rounded-3xl border border-gray-100 shadow-sm p-8">
 
         <form method="POST" action="{{ route('professeur.notes.store') }}">
             @csrf
 
-            <div class="space-y-6">
+            <div class="space-y-8">
 
-                <!-- Cours -->
-                <div>
+                <!-- COURS -->
+                <div x-data="{ open:false, selected:'', value:'' }" class="relative">
+
                     <label class="block text-sm font-semibold text-gray-700 mb-2">
                         Cours *
                     </label>
 
-                    <div class="relative">
-                        <select
-                            name="cours_id"
-                            class="w-full appearance-none bg-gray-50 border border-gray-300 text-gray-700 rounded-2xl px-4 py-3 pr-12 shadow-sm transition duration-200 focus:outline-none focus:ring-4 focus:ring-blue-200 focus:border-blue-500 hover:border-blue-400 cursor-pointer"
-                            required
-                        >
-                            <option value="">-- Choisir un cours --</option>
+                    <button type="button"
+                        @click="open = !open"
+                        class="w-full bg-white border border-gray-200 rounded-2xl px-5 py-4
+                               flex justify-between items-center
+                               hover:border-blue-400 focus:ring-4 focus:ring-blue-100 transition">
 
-                            @foreach($cours as $cour)
-                                <option value="{{ $cour->id }}">
-                                    {{ $cour->matiere->nom }} - {{ $cour->classe->nom }}
-                                </option>
-                            @endforeach
-                        </select>
+                        <span x-text="selected || 'Sélectionner un cours'"></span>
 
-                        <!-- Icône -->
-                        <div class="absolute inset-y-0 right-4 flex items-center pointer-events-none">
-                            <svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                      d="M19 9l-7 7-7-7">
-                                </path>
-                            </svg>
+                        <i class="fas fa-chevron-down text-gray-400"
+                           :class="open ? 'rotate-180 text-blue-500' : ''"></i>
+                    </button>
+
+                    <div x-show="open"
+                         @click="open=false"
+                         class="fixed inset-0 z-40"></div>
+
+                    <div x-show="open"
+                         class="absolute top-full left-0 w-full mt-2 z-50">
+
+                        <div class="bg-white border border-gray-100 rounded-2xl shadow-xl overflow-hidden">
+
+                            <div class="max-h-60 overflow-y-auto">
+
+                                @foreach($cours as $cour)
+                                    <div
+                                        @click="
+                                            selected='{{ $cour->matiere->nom }} - {{ $cour->classe->nom }}';
+                                            value='{{ $cour->id }}';
+                                            open=false
+                                        "
+                                        class="px-5 py-3 hover:bg-blue-50 cursor-pointer">
+
+                                        {{ $cour->matiere->nom }} - {{ $cour->classe->nom }}
+
+                                    </div>
+                                @endforeach
+
+                            </div>
                         </div>
                     </div>
+
+                    <input type="hidden" name="cours_id" :value="value">
                 </div>
 
-                <!-- Étudiant -->
-                <div>
+                <!-- ETUDIANT -->
+                <div x-data="{ open:false, selected:'', value:'' }" class="relative">
+
                     <label class="block text-sm font-semibold text-gray-700 mb-2">
                         Étudiant *
                     </label>
 
-                    <div class="relative">
-                        <select
-                            name="etudiant_id"
-                            class="w-full appearance-none bg-gray-50 border border-gray-300 text-gray-700 rounded-2xl px-4 py-3 pr-12 shadow-sm transition duration-200 focus:outline-none focus:ring-4 focus:ring-blue-200 focus:border-blue-500 hover:border-blue-400 cursor-pointer"
-                            required
-                        >
-                            <option value="">-- Choisir un étudiant --</option>
+                    <button type="button"
+                        @click="open = !open"
+                        class="w-full bg-white border border-gray-200 rounded-2xl px-5 py-4
+                               flex justify-between items-center
+                               hover:border-blue-400 focus:ring-4 focus:ring-blue-100 transition">
 
-                            @foreach($cours as $cour)
-                                @foreach($cour->classe->etudiants as $etudiant)
-                                    <option value="{{ $etudiant->id }}">
-                                        {{ $etudiant->user->name }} ({{ $etudiant->matricule }})
-                                    </option>
+                        <span x-text="selected || 'Sélectionner un étudiant'"></span>
+
+                        <i class="fas fa-chevron-down text-gray-400"></i>
+                    </button>
+
+                    <div x-show="open"
+                         @click="open=false"
+                         class="fixed inset-0 z-40"></div>
+
+                    <div x-show="open"
+                         class="absolute top-full left-0 w-full mt-2 z-50">
+
+                        <div class="bg-white border border-gray-100 rounded-2xl shadow-xl overflow-hidden">
+
+                            <div class="max-h-60 overflow-y-auto">
+
+                                @foreach($cours as $cour)
+                                    @foreach($cour->classe->etudiants as $etudiant)
+                                        <div
+                                            @click="
+                                                selected='{{ $etudiant->user->name }} ({{ $etudiant->matricule }})';
+                                                value='{{ $etudiant->id }}';
+                                                open=false
+                                            "
+                                            class="px-5 py-3 hover:bg-blue-50 cursor-pointer">
+
+                                            {{ $etudiant->user->name }} ({{ $etudiant->matricule }})
+
+                                        </div>
+                                    @endforeach
                                 @endforeach
+
+                            </div>
+                        </div>
+                    </div>
+
+                    <input type="hidden" name="etudiant_id" :value="value">
+                </div>
+
+                <!-- TYPE NOTE -->
+                <div x-data="{ open:false, selected:'', value:'' }" class="relative">
+
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">
+                        Type de note *
+                    </label>
+
+                    <button type="button"
+                        @click="open = !open"
+                        class="w-full bg-white border border-gray-200 rounded-2xl px-5 py-4
+                               flex justify-between items-center
+                               hover:border-blue-400 focus:ring-4 focus:ring-blue-100 transition">
+
+                        <span x-text="selected || 'Sélectionner un type'"></span>
+
+                        <i class="fas fa-chevron-down text-gray-400"></i>
+                    </button>
+
+                    <div x-show="open"
+                         @click="open=false"
+                         class="fixed inset-0 z-40"></div>
+
+                    <div x-show="open"
+                         class="absolute top-full left-0 w-full mt-2 z-50">
+
+                        <div class="bg-white border border-gray-100 rounded-2xl shadow-xl">
+
+                            @foreach(['Devoir','Examen','Contrôle','Participation','Autre'] as $type)
+                                <div
+                                    @click="selected='{{ $type }}'; value='{{ $type }}'; open=false"
+                                    class="px-5 py-3 hover:bg-blue-50 cursor-pointer">
+
+                                    {{ $type }}
+
+                                </div>
                             @endforeach
-                        </select>
 
-                        <div class="absolute inset-y-0 right-4 flex items-center pointer-events-none">
-                            <svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                      d="M19 9l-7 7-7-7">
-                                </path>
-                            </svg>
                         </div>
                     </div>
+
+                    <input type="hidden" name="type" :value="value">
                 </div>
 
-                <!-- Type de Note -->
-                <div>
+                <!-- SEMESTRE -->
+                <div x-data="{ open:false, selected:'', value:'' }" class="relative">
+
                     <label class="block text-sm font-semibold text-gray-700 mb-2">
-                        Type de Note *
+                        Semestre *
                     </label>
 
-                    <div class="relative">
-                        <select
-                            name="type"
-                            class="w-full appearance-none bg-gray-50 border border-gray-300 text-gray-700 rounded-2xl px-4 py-3 pr-12 shadow-sm transition duration-200 focus:outline-none focus:ring-4 focus:ring-blue-200 focus:border-blue-500 hover:border-blue-400 cursor-pointer"
-                            required
-                        >
-                            <option value="">--- Sélectionner le type ---</option>
-                            <option value="Devoir">Devoir</option>
-                            <option value="Examen">Examen</option>
-                            <option value="Contrôle">Contrôle</option>
-                            <option value="Participation">Participation</option>
-                            <option value="Autre">Autre</option>
-                        </select>
+                    <button type="button"
+                        @click="open = !open"
+                        class="w-full bg-white border border-gray-200 rounded-2xl px-5 py-4
+                               flex justify-between items-center">
 
-                        <div class="absolute inset-y-0 right-4 flex items-center pointer-events-none">
-                            <svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                      d="M19 9l-7 7-7-7">
-                                </path>
-                            </svg>
+                        <span x-text="selected || 'Sélectionner un semestre'"></span>
+
+                        <i class="fas fa-chevron-down text-gray-400"></i>
+                    </button>
+
+                    <div x-show="open"
+                         @click="open=false"
+                         class="fixed inset-0 z-40"></div>
+
+                    <div x-show="open"
+                         class="absolute top-full left-0 w-full mt-2 z-50">
+
+                        <div class="bg-white border border-gray-100 rounded-2xl shadow-xl">
+
+                            @foreach(['Semestre 1','Semestre 2'] as $sem)
+                                <div
+                                    @click="selected='{{ $sem }}'; value='{{ $sem }}'; open=false"
+                                    class="px-5 py-3 hover:bg-blue-50 cursor-pointer">
+
+                                    {{ $sem }}
+
+                                </div>
+                            @endforeach
+
                         </div>
                     </div>
+
+                    <input type="hidden" name="semestre" :value="value">
                 </div>
 
-                <!-- Semestre -->
+                <!-- NOTE -->
                 <div>
                     <label class="block text-sm font-semibold text-gray-700 mb-2">
-                        Semestre <span class="text-red-500">*</span>
+                        Note /20 *
                     </label>
 
-                    <div class="relative">
-                        <select
-                            name="semestre"
-                            class="w-full appearance-none bg-gray-50 border border-gray-300 text-gray-700 rounded-2xl px-4 py-3 pr-12 shadow-sm transition duration-200 focus:outline-none focus:ring-4 focus:ring-blue-200 focus:border-blue-500 hover:border-blue-400 cursor-pointer"
-                            required
-                        >
-                            <option value="Semestre 1" {{ old('semestre', $note->semestre ?? '') == 'Semestre 1' ? 'selected' : '' }}>
-                                Semestre 1
-                            </option>
-
-                            <option value="Semestre 2" {{ old('semestre', $note->semestre ?? '') == 'Semestre 2' ? 'selected' : '' }}>
-                                Semestre 2
-                            </option>
-                        </select>
-
-                        <div class="absolute inset-y-0 right-4 flex items-center pointer-events-none">
-                            <svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                      d="M19 9l-7 7-7-7">
-                                </path>
-                            </svg>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Note -->
-                <div>
-                    <label class="block text-sm font-semibold text-gray-700 mb-2">
-                        Note sur 20 *
-                    </label>
-
-                    <input
-                        type="number"
-                        name="note"
-                        step="0.25"
-                        min="0"
-                        max="20"
-                        class="w-full bg-gray-50 border border-gray-300 rounded-2xl px-4 py-3 shadow-sm transition duration-200 focus:outline-none focus:ring-4 focus:ring-blue-200 focus:border-blue-500 hover:border-blue-400"
-                        required
-                    >
+                    <input type="number" name="note" min="0" max="20" step="0.25"
+                        class="w-full bg-white border border-gray-200 rounded-2xl px-5 py-4
+                               shadow-sm
+                               focus:outline-none focus:ring-4 focus:ring-blue-100
+                               focus:border-blue-500 hover:border-blue-400 transition">
                 </div>
 
             </div>
 
-            <div class="flex gap-4 mt-10">
-                <button
-                    type="submit"
-                    class="bg-blue-600 text-white px-8 py-4 rounded-2xl font-medium shadow hover:bg-blue-700 transition duration-200"
-                >
-                    Enregistrer la Note
+            <!-- ACTIONS -->
+            <div class="mt-10 flex gap-4">
+
+                <button type="submit"
+                    class="flex-1 bg-blue-600 hover:bg-blue-700 text-white
+                           py-4 rounded-2xl font-semibold shadow-sm transition">
+
+                    Enregistrer la note
                 </button>
 
-                <a
-                    href="{{ route('professeur.dashboard') }}"
-                    class="bg-gray-200 text-gray-700 px-8 py-4 rounded-2xl font-medium hover:bg-gray-300 transition duration-200"
-                >
+                <a href="{{ route('professeur.dashboard') }}"
+                    class="flex-1 text-center bg-gray-100 hover:bg-gray-200
+                           text-gray-700 py-4 rounded-2xl font-medium transition">
+
                     Retour
                 </a>
+
             </div>
+
         </form>
+
     </div>
 </div>
+
+<script src="https://unpkg.com/alpinejs" defer></script>
 @endsection

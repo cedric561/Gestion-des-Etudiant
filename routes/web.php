@@ -37,26 +37,32 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->group(function () {
     Route::resource('emplois', App\Http\Controllers\Admin\EmploiDuTempsController::class)->names('admin.emplois');
     Route::resource('admins', App\Http\Controllers\Admin\AdminController::class)->names('admin.admins')->only(['index', 'create', 'store', 'destroy']);
 
-    // ====================== ÉTUDIANTS (avec filtre par année) ======================
+    // ====================== ÉTUDIANTS (Années → Classes → Étudiants) ======================
     Route::get('/etudiants', [App\Http\Controllers\Admin\EtudiantController::class, 'indexByAnnee'])
          ->name('admin.etudiants.index');
-    Route::get('/etudiants/create', [App\Http\Controllers\Admin\EtudiantController::class, 'create'])
-         ->name('admin.etudiants.create');
+
     Route::get('/etudiants/annees', [App\Http\Controllers\Admin\EtudiantController::class, 'indexByAnnee'])
          ->name('admin.etudiants.by-annee');
-    Route::get('/etudiants/annee/{annee}', [App\Http\Controllers\Admin\EtudiantController::class, 'etudiantsByAnnee'])
-         ->name('admin.etudiants.show-by-annee');
+
+    Route::get('/etudiants/annee/{annee}', [App\Http\Controllers\Admin\EtudiantController::class, 'classesByAnnee'])
+         ->name('admin.etudiants.classes-by-annee');
+
+    Route::get('/etudiants/classe/{classe}', [App\Http\Controllers\Admin\EtudiantController::class, 'etudiantsByClasse'])
+         ->name('admin.etudiants.show-by-classe');
+
+    // CRUD Étudiants
     Route::resource('etudiants', App\Http\Controllers\Admin\EtudiantController::class)
          ->names('admin.etudiants')
-         ->except(['index']);   // On exclut index car on utilise indexByAnnee
+         ->except(['index']);
 
     // ====================== NOTES (ADMIN) ======================
     Route::get('/notes', [App\Http\Controllers\Admin\NoteController::class, 'index'])
          ->name('admin.notes.index');
+
     Route::get('/notes/classe/{classe}', [App\Http\Controllers\Admin\NoteController::class, 'notesByClasseAdmin'])
          ->name('admin.notes.show-by-classe');
 
-    // ====================== EMPLOIS DU TEMPS (par classe) ======================
+    // ====================== EMPLOIS DU TEMPS ======================
     Route::get('/emplois', [App\Http\Controllers\Admin\EmploiDuTempsController::class, 'index'])
          ->name('admin.emplois.index');
     Route::get('/emplois/classe/{classe}', [App\Http\Controllers\Admin\EmploiDuTempsController::class, 'showByClasse'])
@@ -72,6 +78,8 @@ Route::prefix('professeur')->middleware(['auth', 'professeur'])->group(function 
          ->name('professeur.cours.index');
     Route::get('/mes-etudiants', [App\Http\Controllers\Admin\ProfesseurController::class, 'mesEtudiants'])
          ->name('professeur.etudiants.index');
+    Route::get('/mes-etudiants/classe/{classe}', [App\Http\Controllers\Admin\ProfesseurController::class, 'etudiantsByClasse'])
+        ->name('professeur.etudiants.show-by-classe');
     Route::get('/emploi-du-temps', [App\Http\Controllers\Admin\ProfesseurController::class, 'emploiDuTemps'])
          ->name('professeur.emploi.index');
 

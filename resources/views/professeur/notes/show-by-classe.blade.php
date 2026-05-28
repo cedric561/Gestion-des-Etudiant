@@ -1,6 +1,6 @@
 @extends('layouts.professeur')
 
-@section('title', "Notes - {{ $classe->nom }}")
+@section('title', "Notes -  $classe->nom ")
 
 @section('prof-content')
 <div class="max-w-7xl mx-auto">

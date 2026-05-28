@@ -33,14 +33,11 @@
                     <i class="bi bi-mortarboard text-5xl text-yellow-400 block ml-6"></i>
 
                     <span class="font-playfair text-3xl font-bold mt-2 mr-4 block">
-                        Edu<span class="text-yellow-400">Gest</span>
+                        Mon<span class="text-yellow-400">Ecole</span>
                     </span>
                 </div>
 
-                <a href="{{ route("login") }}"
-                    class="text-white/60 hover:text-white text-2xl transition">
-                    <i class="bi bi-arrow-left"></i>
-                </a>
+                
             </div>
 
             <div>
@@ -56,7 +53,7 @@
             </div>
 
             <p class="text-sm text-white/40">
-                © 2026 EduGest
+                © 2026 MonEcole
             </p>
         </div>
 

@@ -43,13 +43,19 @@ class EmploiDuTempsController extends Controller
 
         return view('admin.emplois.by-classe', compact('classe', 'emplois'));
     }
-                public function create()
-            {
-                $cours = Cours::with(['matiere', 'professeur.user', 'classe'])->get();
-                $jours = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
+public function create()
+{
+    $anneeActive = AnneeAcademique::where('active', true)->first();
 
-                return view('admin.emplois.create', compact('cours', 'jours'));
-            }
+    // Filtrer les cours par l'année académique active
+    $cours = Cours::with(['matiere', 'classe', 'professeur.user'])
+        ->where('annee_academique_id', $anneeActive?->id)
+        ->get();
+
+    $jours = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
+
+    return view('admin.emplois.create', compact('cours', 'jours', 'anneeActive'));
+}
 
             public function store(Request $request)
             {

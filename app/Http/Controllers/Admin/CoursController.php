@@ -34,17 +34,20 @@ class CoursController extends Controller
 }
 
     public function create()
-    {
-        $matieres = Matiere::orderBy('nom')->get();
-        $professeurs = Professeur::with('user')->get();
-        $classes = Classe::with('filiere')->get();
-        $salles = Salle::all();
-        $anneeActive = AnneeAcademique::where('active', true)->first();
+{
+    $anneeActive = AnneeAcademique::where('active', true)->first();
 
-        return view('admin.cours.create', compact(
-            'matieres', 'professeurs', 'classes', 'salles', 'anneeActive'
-        ));
-    }
+    $matieres = \App\Models\Matiere::all();
+    $professeurs = \App\Models\Professeur::with('user')->get();
+    $salles = \App\Models\Salle::all();
+
+    // Filtre important : uniquement les classes de l'année active
+    $classes = Classe::with('filiere')
+        ->where('annee_academique_id', $anneeActive?->id)
+        ->get();
+
+    return view('admin.cours.create', compact('matieres', 'professeurs', 'classes', 'salles', 'anneeActive'));
+}
 
     public function store(Request $request)
     {
