@@ -57,11 +57,15 @@
         </div>
 
     </details>
+<style>
+        body { font-family: 'DM Sans', sans-serif; }
+        .font-playfair { font-family: 'Playfair Display', serif; }
+    </style>
 
     <!-- PROFIL -->
     <div class="flex items-center gap-3">
         <div class="text-right leading-tight hidden sm:block">
-            <p class="font-semibold text-gray-800 text-sm">
+            <p class="font-playfair text-xl font-bold   ">
                 {{ auth()->user()->name }}
             </p>
 

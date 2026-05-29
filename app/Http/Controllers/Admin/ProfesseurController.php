@@ -221,9 +221,10 @@ public function emploiDuTemps()
         abort(403);
     }
 
-    $anneeActive = \App\Models\AnneeAcademique::where('active', true)->first();
+    $anneeActive = AnneeAcademique::where('active', true)->first();
 
-    $emplois = \App\Models\EmploiDuTemps::with([
+    // Utilisation de la relation comme dans le dashboard
+    $emplois = EmploiDuTemps::with([
                     'cours.matiere',
                     'cours.classe.filiere',
                     'cours.salle'

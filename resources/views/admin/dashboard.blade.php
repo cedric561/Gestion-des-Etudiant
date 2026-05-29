@@ -3,41 +3,44 @@
 @section('title', 'Dashboard - EduGest')
 
 @section('admin-content')
-<div class="max-w-7xl mx-auto px-4 py-10">
+<div class="max-w-7xl mx-auto px-4 py-6">
 
-    <!-- HEADER -->
-    <div class="mb-10">
-        <h1 class="text-4xl font-bold text-gray-800 tracking-tight">
-            Tableau de bord, Administrateur
+    {{-- HEADER --}}
+    <div class="mb-6">
+
+        <h1 class="text-2xl lg:text-3xl font-bold text-gray-800">
+            Tableau de bord
         </h1>
 
-        <p class="text-gray-600 mt-3">
-            Année Académique :
-            <span class="font-semibold text-blue-600">
+        <p class="text-sm text-gray-500 mt-1">
+            Année académique :
+            <span class="inline-flex items-center px-3 py-1 rounded-full
+                         bg-blue-50 text-blue-700 text-sm font-medium">
+
                 {{ $stats['annee_active']->libelle ?? 'Non définie' }}
+
             </span>
         </p>
+
     </div>
 
-    <!-- STATS GRID -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
+    {{-- STATS --}}
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
 
-        <!-- Étudiants -->
-        <div class="group bg-white rounded-3xl border border-gray-100 p-6
-                    shadow-sm hover:shadow-lg transition">
+        {{-- ETUDIANTS --}}
+        <div class="bg-white border border-gray-100 rounded-2xl p-5 shadow-sm hover:shadow-md transition">
 
-            <div class="flex justify-between items-start">
+            <div class="flex items-center justify-between">
 
                 <div>
-                    <p class="text-sm text-gray-500">Total Étudiants</p>
-                    <p class="text-4xl font-bold text-blue-600 mt-3">
+                    <p class="text-xs text-gray-500">Étudiants</p>
+                    <p class="text-2xl font-bold text-blue-600 mt-1">
                         {{ $stats['total_etudiants'] }}
                     </p>
                 </div>
 
-                <div class="w-14 h-14 rounded-2xl bg-blue-50 text-blue-600
-                            flex items-center justify-center text-2xl
-                            group-hover:scale-110 transition">
+                <div class="w-11 h-11 rounded-xl bg-blue-50 text-blue-600
+                            flex items-center justify-center">
                     <i class="bi bi-people-fill"></i>
                 </div>
 
@@ -45,22 +48,20 @@
 
         </div>
 
-        <!-- Professeurs -->
-        <div class="group bg-white rounded-3xl border border-gray-100 p-6
-                    shadow-sm hover:shadow-lg transition">
+        {{-- PROFESSEURS --}}
+        <div class="bg-white border border-gray-100 rounded-2xl p-5 shadow-sm hover:shadow-md transition">
 
-            <div class="flex justify-between items-start">
+            <div class="flex items-center justify-between">
 
                 <div>
-                    <p class="text-sm text-gray-500">Professeurs</p>
-                    <p class="text-4xl font-bold text-emerald-600 mt-3">
+                    <p class="text-xs text-gray-500">Professeurs</p>
+                    <p class="text-2xl font-bold text-emerald-600 mt-1">
                         {{ $stats['total_professeurs'] }}
                     </p>
                 </div>
 
-                <div class="w-14 h-14 rounded-2xl bg-emerald-50 text-emerald-600
-                            flex items-center justify-center text-2xl
-                            group-hover:scale-110 transition">
+                <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600
+                            flex items-center justify-center">
                     <i class="bi bi-person-workspace"></i>
                 </div>
 
@@ -68,22 +69,20 @@
 
         </div>
 
-        <!-- Classes -->
-        <div class="group bg-white rounded-3xl border border-gray-100 p-6
-                    shadow-sm hover:shadow-lg transition">
+        {{-- CLASSES --}}
+        <div class="bg-white border border-gray-100 rounded-2xl p-5 shadow-sm hover:shadow-md transition">
 
-            <div class="flex justify-between items-start">
+            <div class="flex items-center justify-between">
 
                 <div>
-                    <p class="text-sm text-gray-500">Classes</p>
-                    <p class="text-4xl font-bold text-violet-600 mt-3">
+                    <p class="text-xs text-gray-500">Classes</p>
+                    <p class="text-2xl font-bold text-violet-600 mt-1">
                         {{ $stats['total_classes'] }}
                     </p>
                 </div>
 
-                <div class="w-14 h-14 rounded-2xl bg-violet-50 text-violet-600
-                            flex items-center justify-center text-2xl
-                            group-hover:scale-110 transition">
+                <div class="w-11 h-11 rounded-xl bg-violet-50 text-violet-600
+                            flex items-center justify-center">
                     <i class="bi bi-building"></i>
                 </div>
 
@@ -91,22 +90,20 @@
 
         </div>
 
-        <!-- Cours -->
-        <div class="group bg-white rounded-3xl border border-gray-100 p-6
-                    shadow-sm hover:shadow-lg transition">
+        {{-- COURS --}}
+        <div class="bg-white border border-gray-100 rounded-2xl p-5 shadow-sm hover:shadow-md transition">
 
-            <div class="flex justify-between items-start">
+            <div class="flex items-center justify-between">
 
                 <div>
-                    <p class="text-sm text-gray-500">Cours</p>
-                    <p class="text-4xl font-bold text-amber-600 mt-3">
+                    <p class="text-xs text-gray-500">Cours</p>
+                    <p class="text-2xl font-bold text-amber-600 mt-1">
                         {{ $stats['total_cours'] }}
                     </p>
                 </div>
 
-                <div class="w-14 h-14 rounded-2xl bg-amber-50 text-amber-600
-                            flex items-center justify-center text-2xl
-                            group-hover:scale-110 transition">
+                <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600
+                            flex items-center justify-center">
                     <i class="bi bi-book"></i>
                 </div>
 
@@ -116,44 +113,42 @@
 
     </div>
 
-    <!-- CONTENT GRID -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+    {{-- CONTENT --}}
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
 
-        <!-- CHART -->
-        <div class="lg:col-span-8 bg-white rounded-3xl border border-gray-100
-                    shadow-sm p-8">
+        {{-- CHART --}}
+        <div class="lg:col-span-8 bg-white border border-gray-100
+                    rounded-2xl shadow-sm p-6">
 
-            <div class="flex items-center justify-between mb-6">
-                <h3 class="text-lg font-semibold text-gray-800">
-                    Évolution des inscriptions
-                </h3>
-            </div>
+            <h3 class="text-sm font-semibold text-gray-800 mb-4">
+                Évolution des inscriptions
+            </h3>
 
-            <div class="h-80">
+            <div class="h-72">
                 <canvas id="barChart"></canvas>
             </div>
 
         </div>
 
-        <!-- DERNIERS ÉTUDIANTS -->
-        <div class="lg:col-span-4 bg-white rounded-3xl border border-gray-100
-                    shadow-sm p-8">
+        {{-- DERNIERS ETUDIANTS --}}
+        <div class="lg:col-span-4 bg-white border border-gray-100
+                    rounded-2xl shadow-sm p-6">
 
-            <h3 class="text-lg font-semibold text-gray-800 mb-6">
+            <h3 class="text-sm font-semibold text-gray-800 mb-4">
                 Derniers étudiants
             </h3>
 
             @if($derniers_etudiants->count() > 0)
 
-                <div class="space-y-4">
+                <div class="space-y-3">
 
                     @foreach($derniers_etudiants as $etudiant)
 
-                        <div class="flex items-center justify-between p-3
-                                    rounded-2xl hover:bg-gray-50 transition">
+                        <div class="flex items-center justify-between
+                                    p-3 rounded-xl hover:bg-gray-50 transition">
 
                             <div>
-                                <p class="font-medium text-gray-800">
+                                <p class="text-sm font-medium text-gray-800">
                                     {{ $etudiant->user->name }}
                                 </p>
 
@@ -162,9 +157,11 @@
                                 </p>
                             </div>
 
-                            <span class="text-xs bg-gray-100 text-gray-600
-                                         px-3 py-1 rounded-full">
+                            <span class="text-xs px-2 py-1 rounded-full
+                                         bg-gray-100 text-gray-600">
+
                                 {{ $etudiant->classe->nom ?? '—' }}
+
                             </span>
 
                         </div>
@@ -175,7 +172,7 @@
 
             @else
 
-                <p class="text-gray-500 text-center py-10">
+                <p class="text-sm text-gray-500 text-center py-10">
                     Aucun étudiant inscrit
                 </p>
 
@@ -187,7 +184,7 @@
 
 </div>
 
-<!-- CHART -->
+{{-- CHART --}}
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 
 <script>
@@ -201,7 +198,7 @@ new Chart(ctx, {
             label: 'Étudiants',
             data: [4, 12, 18, 25, 31, 38, 45],
             backgroundColor: '#3b82f6',
-            borderRadius: 8,
+            borderRadius: 6,
         }]
     },
     options: {

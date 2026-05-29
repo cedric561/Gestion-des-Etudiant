@@ -3,88 +3,79 @@
 @section('title', 'Gestion des Professeurs - MonEcole')
 
 @section('admin-content')
-<div class="max-w-7xl mx-auto px-4 py-8">
+<div class="max-w-7xl mx-auto px-4 py-5">
 
-    <!-- Header -->
-    <div class="flex flex-col lg:flex-row justify-between lg:items-end gap-6 mb-10">
+    {{-- Header --}}
+    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
 
         <div>
-            <h1 class="text-3xl font-bold text-gray-800">
+            <h1 class="text-2xl font-bold text-gray-800">
                 Gestion des Professeurs
             </h1>
-            <p class="text-gray-600 mt-1">
+
+            <p class="text-sm text-gray-500 mt-1">
                 Gérez les enseignants et leurs spécialités
             </p>
         </div>
 
-        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 w-full lg:w-auto">
+        <div class="flex flex-col sm:flex-row gap-3 w-full lg:w-auto">
 
-            <!-- SELECT CUSTOM MODERNE -->
-            <div class="relative w-full sm:w-80"
+            {{-- Select --}}
+            <div class="relative w-full sm:w-72"
                  x-data="{ open: false }">
 
-                <!-- Input -->
                 <button type="button"
                         @click="open = !open"
-                        class="w-full bg-white border border-gray-200 rounded-2xl px-5 py-3.5
-                               flex items-center justify-between
-                               shadow-sm hover:border-blue-400 hover:shadow-md
-                               focus:outline-none focus:ring-4 focus:ring-blue-100
-                               transition duration-200">
+                        class="w-full h-11 px-4 bg-white border border-gray-200 rounded-xl
+                               flex items-center justify-between text-sm
+                               hover:border-blue-400 focus:ring-4 focus:ring-blue-100
+                               transition">
 
-                    <span class="text-gray-700 font-medium truncate">
+                    <span class="truncate text-gray-700 font-medium">
                         {{ request('specialite') ?? 'Toutes les spécialités' }}
                     </span>
 
-                    <i class="fas fa-chevron-down text-gray-400 transition-transform duration-300"
+                    <i class="fas fa-chevron-down text-xs text-gray-400 transition duration-200"
                        :class="open ? 'rotate-180 text-blue-500' : ''"></i>
 
                 </button>
 
-                <!-- Overlay (ferme le menu) -->
+                {{-- Overlay --}}
                 <div x-show="open"
                      x-transition.opacity
                      class="fixed inset-0 z-40"
                      @click="open = false">
                 </div>
 
-                <!-- Menu Dropdown -->
+                {{-- Dropdown --}}
                 <div x-show="open"
                      x-transition
-                     class="absolute z-50 mt-3 w-full bg-white border border-gray-100
-                            rounded-2xl shadow-2xl overflow-hidden">
+                     class="absolute z-50 mt-2 w-full bg-white border border-gray-100
+                            rounded-xl shadow-lg overflow-hidden">
 
-                    <!-- Toutes -->
                     <a href="{{ route('admin.professeurs.index') }}"
-                       class="flex items-center px-5 py-4 text-gray-700
-                              hover:bg-blue-50 hover:text-blue-600
-                              transition border-b border-gray-100">
+                       class="flex items-center gap-3 px-4 py-3 text-sm
+                              text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition">
 
-                        <i class="fas fa-layer-group mr-3 text-sm"></i>
+                        <i class="fas fa-layer-group text-xs"></i>
                         Toutes les spécialités
-
                     </a>
 
-                    <!-- Liste -->
                     @foreach($specialites as $specialite)
 
                         <a href="{{ route('admin.professeurs.index', ['specialite' => $specialite]) }}"
-                           class="flex items-center justify-between px-5 py-4
-                                  hover:bg-blue-50 transition
+                           class="flex items-center justify-between px-4 py-3 text-sm transition
                                   {{ request('specialite') == $specialite
                                       ? 'bg-blue-50 text-blue-600 font-semibold'
-                                      : 'text-gray-700' }}">
+                                      : 'text-gray-700 hover:bg-gray-50' }}">
 
-                            <div class="flex items-center gap-3">
-
-                                <span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span>
-
+                            <div class="flex items-center gap-2">
+                                <span class="w-2 h-2 rounded-full bg-blue-500"></span>
                                 {{ $specialite }}
-
                             </div>
 
                             @if(request('specialite') == $specialite)
-                                <i class="fas fa-check text-blue-600 text-sm"></i>
+                                <i class="fas fa-check text-xs"></i>
                             @endif
 
                         </a>
@@ -92,116 +83,196 @@
                     @endforeach
 
                 </div>
+
             </div>
 
-            <!-- Bouton -->
+            {{-- Button --}}
             <a href="{{ route('admin.professeurs.create') }}"
-               class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3.5 rounded-2xl
-                      flex items-center justify-center gap-3 font-medium
-                      transition shadow-sm hover:shadow-md whitespace-nowrap">
+               class="h-11 px-5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl
+                      flex items-center justify-center gap-2 text-sm font-medium
+                      transition shadow-sm whitespace-nowrap">
 
-                <i class="fas fa-plus"></i>
+                <i class="fas fa-plus text-xs"></i>
                 Nouveau Professeur
 
             </a>
 
         </div>
+
     </div>
 
-    <!-- Success -->
+    {{-- Success --}}
     @if(session('success'))
-        <div class="bg-green-100 border border-green-300 text-green-700 px-5 py-4 rounded-2xl mb-8">
+        <div class="mb-5 px-4 py-3 rounded-xl border border-green-200
+                    bg-green-50 text-green-700 text-sm">
             {{ session('success') }}
         </div>
     @endif
 
-    <!-- Table -->
-    <div class="bg-white rounded-3xl shadow-sm overflow-hidden border border-gray-100">
+    {{-- Table Card --}}
+    <div class="bg-white border border-gray-100 rounded-2xl shadow-sm overflow-hidden">
 
-        <table class="w-full">
+        <div class="overflow-x-auto">
 
-            <thead class="bg-blue-50 border-b border-gray-100">
-                <tr>
-                    <th class="px-8 py-5 text-left font-semibold text-gray-700">Nom Complet</th>
-                    <th class="px-8 py-5 text-left font-semibold text-gray-700">Email</th>
-                    <th class="px-8 py-5 text-left font-semibold text-gray-700">Spécialité</th>
-                    <th class="px-8 py-5 text-left font-semibold text-gray-700">Téléphone</th>
-                    <th class="px-8 py-5 text-right font-semibold text-gray-700">Actions</th>
-                </tr>
-            </thead>
+            <table class="w-full">
 
-            <tbody class="divide-gray-100">
+                <thead class="bg-gray-50 border-b border-gray-100">
 
-                @forelse($professeurs as $professeur)
+                    <tr class="text-left">
 
-                <tr class="hover:bg-blue-50/40 transition group">
+                        <th class="px-5 py-4 text-xs font-semibold uppercase tracking-wide text-gray-500">
+                            Professeur
+                        </th>
 
-                    <td class="px-4 py-4 font-semibold text-gray-800">
-                        {{ $professeur->user->name }}
-                    </td>
+                        <th class="px-5 py-4 text-xs font-semibold uppercase tracking-wide text-gray-500">
+                            Email
+                        </th>
 
-                    <td class="px-8 py-4 text-gray-600">
-                        {{ $professeur->user->email }}
-                    </td>
+                        <th class="px-5 py-4 text-xs font-semibold uppercase tracking-wide text-gray-500">
+                            Spécialité
+                        </th>
 
-                    <td class="px-8 py-4">
-                        {{ $professeur->specialite ?? '—' }}
-                    </td>
+                        <th class="px-5 py-4 text-xs font-semibold uppercase tracking-wide text-gray-500">
+                            Téléphone
+                        </th>
 
-                    <td class="px-8 py-4 text-gray-600">
-                        {{ $professeur->telephone ?? '—' }}
-                    </td>
+                        <th class="px-5 py-4 text-right text-xs font-semibold uppercase tracking-wide text-gray-500">
+                            Actions
+                        </th>
 
-                    <td class="px-8 py-6 text-right">
+                    </tr>
 
-                        <div class="flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition">
+                </thead>
 
-                            <a href="{{ route('admin.professeurs.edit', $professeur) }}"
-                               class="p-3 text-amber-600 hover:bg-amber-100 rounded-xl">
-                                <i class="fas fa-edit"></i>
-                            </a>
+                <tbody class="divide-y divide-gray-100">
 
-                            <form action="{{ route('admin.professeurs.destroy', $professeur) }}"
-                                  method="POST">
-                                @csrf
-                                @method('DELETE')
+                    @forelse($professeurs as $professeur)
 
-                                <button type="submit"
-                                        onclick="return confirm('Supprimer ce professeur ?')"
-                                        class="p-3 text-red-600 hover:bg-red-100 rounded-xl">
-                                    <i class="fas fa-trash"></i>
-                                </button>
-                            </form>
+                    <tr class="hover:bg-blue-50/40 transition">
 
-                        </div>
+                        {{-- Nom --}}
+                        <td class="px-5 py-4">
 
-                    </td>
+                            <div class="flex items-center gap-3">
 
-                </tr>
+                                <div class="w-10 h-10 rounded-full bg-blue-100
+                                            flex items-center justify-center
+                                            text-blue-600 font-semibold text-sm">
 
-                @empty
+                                    {{ strtoupper(substr($professeur->user->name, 0, 1)) }}
 
-                <tr>
-                    <td colspan="5" class="py-20 text-center text-gray-500">
-                        Aucun professeur trouvé.
-                    </td>
-                </tr>
+                                </div>
 
-                @endforelse
+                                <div>
+                                    <p class="font-semibold text-gray-800 text-sm">
+                                        {{ $professeur->user->name }}
+                                    </p>
 
-            </tbody>
+                                    <p class="text-xs text-gray-500">
+                                        Professeur
+                                    </p>
+                                </div>
 
-        </table>
+                            </div>
+
+                        </td>
+
+                        {{-- Email --}}
+                        <td class="px-5 py-4 text-sm text-gray-600">
+                            {{ $professeur->user->email }}
+                        </td>
+
+                        {{-- Spécialité --}}
+                        <td class="px-5 py-4">
+
+                            <span class="inline-flex items-center px-3 py-1 rounded-full
+                                         bg-blue-50 text-blue-700 text-xs font-medium">
+
+                                {{ $professeur->specialite ?? 'Non définie' }}
+
+                            </span>
+
+                        </td>
+
+                        {{-- Téléphone --}}
+                        <td class="px-5 py-4 text-sm text-gray-600">
+                            {{ $professeur->telephone ?? '—' }}
+                        </td>
+
+                        {{-- Actions --}}
+                        <td class="px-5 py-4">
+
+                            <div class="flex justify-end items-center gap-2">
+
+                                <a href="{{ route('admin.professeurs.edit', $professeur) }}"
+                                   class="w-9 h-9 rounded-lg border border-gray-200
+                                          flex items-center justify-center
+                                          text-amber-600 hover:bg-amber-50 transition">
+
+                                    <i class="fas fa-edit text-sm"></i>
+
+                                </a>
+
+                                <form action="{{ route('admin.professeurs.destroy', $professeur) }}"
+                                      method="POST">
+
+                                    @csrf
+                                    @method('DELETE')
+
+                                    <button type="submit"
+                                            onclick="return confirm('Supprimer ce professeur ?')"
+                                            class="w-9 h-9 rounded-lg border border-gray-200
+                                                   flex items-center justify-center
+                                                   text-red-600 hover:bg-red-50 transition">
+
+                                        <i class="fas fa-trash text-sm"></i>
+
+                                    </button>
+
+                                </form>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                    @empty
+
+                    <tr>
+
+                        <td colspan="5" class="py-14 text-center">
+
+                            <div class="flex flex-col items-center justify-center text-gray-400">
+
+                                <i class="fas fa-users text-3xl mb-3"></i>
+
+                                <p class="text-sm">
+                                    Aucun professeur trouvé
+                                </p>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                    @endforelse
+
+                </tbody>
+
+            </table>
+
+        </div>
 
     </div>
 
-    <div class="mt-8">
+    {{-- Pagination --}}
+    <div class="mt-5">
         {{ $professeurs->links() }}
     </div>
 
 </div>
 
-<!-- IMPORTANT : Alpine.js (obligatoire pour le dropdown) -->
 <script src="https://unpkg.com/alpinejs" defer></script>
-
 @endsection

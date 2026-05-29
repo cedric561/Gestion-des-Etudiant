@@ -1,74 +1,108 @@
 @extends('layouts.admin')
 
-@section('title', "Emploi du Temps - $classe->nom ")
+@section('title', "Emploi du Temps - $classe->nom")
 
 @section('admin-content')
-<div class="max-w-7xl mx-auto">
+<div class="max-w-7xl mx-auto px-4 py-6">
 
-    <div class="flex justify-between items-center mb-8">
+    <!-- HEADER -->
+    <div class="flex flex-col md:flex-row md:justify-between md:items-center gap-4 mb-8">
+
         <div>
-            <h1 class="text-3xl font-bold text-gray-800">Emploi du Temps</h1>
-            <p class=" fw-bold text-blue-400">{{ $classe->nom }} • {{ $classe->filiere->nom ?? '' }}</p>
+            <h1 class="text-3xl font-bold text-gray-900">
+                Emploi du Temps
+            </h1>
+
+            <p class="text-sm text-gray-500 mt-1">
+                {{ $classe->nom }} • {{ $classe->filiere->nom ?? '' }}
+            </p>
         </div>
 
         <a href="{{ route('admin.emplois.create') }}"
-           class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3.5 rounded-2xl flex items-center gap-2 font-medium">
-            <i class="fas fa-plus"></i> Ajouter un Créneau
+           class="bg-[#243f73] hover:bg-[#1e3560] text-white px-5 py-3 rounded-xl flex items-center gap-2 transition shadow-sm">
+            <i class="fas fa-plus"></i>
+            Ajouter un créneau
         </a>
+
     </div>
 
-    <!-- Tableau Hebdomadaire en Grille -->
-    <div class="bg-white rounded-3xl shadow overflow-hidden">
-        <table class="w-full border-collapse">
-            <thead>
-                <tr class="bg-gray-50">
-                    <th class="px-4 py-5 text-left w-28 border-r">Heure</th>
-                    <th class="px-4 py-5 text-center border-r">Lundi</th>
-                    <th class="px-4 py-5 text-center border-r">Mardi</th>
-                    <th class="px-4 py-5 text-center border-r">Mercredi</th>
-                    <th class="px-4 py-5 text-center border-r">Jeudi</th>
-                    <th class="px-4 py-5 text-center border-r">Vendredi</th>
-                    <th class="px-4 py-5 text-center">Samedi</th>
-                </tr>
-            </thead>
-            <tbody class="text-sm">
-                @php
-                    $jours = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
-                    $heures = ['08:00', '09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00'];
-                @endphp
+    <!-- GRID -->
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
 
-                @foreach($heures as $heure)
-                <tr class="border-t hover:bg-gray-50">
-                    <td class="px-4 py-4 font-medium border-r bg-gray-50">{{ $heure }} - {{ substr($heure, 0, 2) + 1 }}:00</td>
+        <!-- HEADER DAYS -->
+        <div class="grid grid-cols-7 bg-gray-50 border-b text-xs font-semibold text-gray-600">
+            <div class="p-4 border-r">Heure</div>
+            <div class="p-4 text-center border-r">Lundi</div>
+            <div class="p-4 text-center border-r">Mardi</div>
+            <div class="p-4 text-center border-r">Mercredi</div>
+            <div class="p-4 text-center border-r">Jeudi</div>
+            <div class="p-4 text-center border-r">Vendredi</div>
+            <div class="p-4 text-center">Samedi</div>
+        </div>
 
-                    @foreach($jours as $jour)
-                        @php
-                            $creneau = $emplois->where('jour', $jour)
-                                              ->where('heure_debut', '<=', $heure.':00')
-                                              ->where('heure_fin', '>', $heure.':00')
-                                              ->first();
-                        @endphp
+        @php
+            $jours = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
+            $heures = ['08:00','09:00','10:00','11:00','12:00','13:00','14:00','15:00','16:00'];
+        @endphp
 
-                        <td class="px-4 py-4 border-r min-h-[85px] align-top {{ $creneau ? 'bg-blue-50' : '' }}">
-                            @if($creneau)
-                                <div class="text-xs">
-                                    <p class="font-semibold text-blue-700">{{ $creneau->cours->matiere->nom ?? '—' }}</p>
-                                    <p class="text-gray-600 text-[10px]">
+        <!-- BODY -->
+        @foreach($heures as $heure)
+            <div class="grid grid-cols-7 border-b hover:bg-gray-50 transition">
+
+                <!-- HEURE -->
+                <div class="p-4 border-r bg-gray-50 text-sm font-semibold text-gray-700">
+                    {{ $heure }} - {{ date('H:i', strtotime($heure . ' +1 hour')) }}
+                </div>
+
+                <!-- DAYS -->
+                @foreach($jours as $jour)
+
+                    @php
+                        $creneau = $emplois->where('jour', $jour)
+                            ->first(function ($e) use ($heure) {
+                                return $e->heure_debut <= $heure.':00'
+                                    && $e->heure_fin > $heure.':00';
+                            });
+                    @endphp
+
+                    <div class="p-2 border-r min-h-[90px]">
+
+                        @if($creneau)
+                            <div class="bg-blue-50 border border-blue-100 rounded-xl p-3 hover:shadow-sm transition">
+
+                                <p class="text-sm font-semibold text-[#243f73]">
+                                    {{ $creneau->cours->matiere->nom ?? '—' }}
+                                </p>
+
+                                <div class="mt-2 space-y-1 text-[11px] text-gray-600">
+
+                                    <div class="flex items-center gap-1">
+                                        <i class="bi bi-person text-gray-400"></i>
                                         {{ $creneau->cours->professeur->user->name ?? '—' }}
-                                    </p>
-                                    <p class="text-gray-500 text-[10px]">
+                                    </div>
+
+                                    <div class="flex items-center gap-1">
+                                        <i class="bi bi-geo-alt text-gray-400"></i>
                                         {{ $creneau->cours->salle->nom ?? '—' }}
-                                    </p>
+                                    </div>
+
                                 </div>
-                            @else
-                                <span class="text-gray-300 text-xs">—</span>
-                            @endif
-                        </td>
-                    @endforeach
-                </tr>
+
+                            </div>
+                        @else
+                            <div class="h-full flex items-center justify-center text-gray-300 text-xs">
+                                —
+                            </div>
+                        @endif
+
+                    </div>
+
                 @endforeach
-            </tbody>
-        </table>
+
+            </div>
+        @endforeach
+
     </div>
+
 </div>
 @endsection

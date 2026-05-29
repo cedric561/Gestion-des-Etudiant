@@ -3,142 +3,176 @@
 @section('title', 'Mon Espace - MonEcole')
 
 @section('etudiant-content')
-<div class="max-w-7xl mx-auto px-4">
-    <!-- Header -->
-    <div class="mb-12">
-        <h1 class="text-5xl font-bold text-gray-800">
-            Bonjour, <span class="text-blue-600">{{ auth()->user()->name }}</span> 👋
+<div class="max-w-7xl mx-auto px-4 py-8">
+
+    <!-- HEADER -->
+    <div class="mb-10">
+        <h1 class="text-4xl md:text-5xl font-bold text-gray-900">
+            Bonjour, <span class="text-[#243f73]">{{ auth()->user()->name }}</span> 👋
         </h1>
-        <p class="text-xl text-gray-600 mt-3">Voici un aperçu de ton semestre</p>
+        <p class="text-gray-500 mt-2 text-lg">
+            Voici un aperçu clair de ton activité académique
+        </p>
     </div>
 
-    <!-- Stats Cards -->
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
-        <!-- Notes ce semestre -->
-        <div class="bg-white rounded-3xl shadow p-6">
-            <div class="flex items-center justify-between">
-                <div>
-                    <p class="text-sm text-gray-500">Notes ce semestre</p>
-                    <p class="text-5xl font-bold text-emerald-600 mt-3">{{ $notes->count() }}</p>
-                </div>
-                <i class="fas fa-clipboard-list text-5xl text-emerald-100"></i>
+    <!-- STATS -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
+
+        <!-- Notes -->
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 hover:shadow-md transition">
+            <p class="text-sm text-gray-500">Notes ce semestre</p>
+            <div class="flex items-end justify-between mt-4">
+                <h2 class="text-4xl font-bold text-emerald-600">{{ $notes->count() }}</h2>
+                <i class="bi bi-journal-check text-4xl text-emerald-100"></i>
             </div>
         </div>
 
-        <!-- Moyenne Générale (si disponible) -->
-        <div class="bg-white rounded-3xl shadow p-6">
-            <div class="flex items-center justify-between">
-                <div>
-                    <p class="text-sm text-gray-500">Moyenne Générale</p>
-                    <p class="text-5xl font-bold text-blue-600 mt-3">
-                        {{ $notes->count() > 0 ? number_format($notes->avg('note'), 1) : '—' }}
+        <!-- Moyenne -->
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 hover:shadow-md transition">
+            <p class="text-sm text-gray-500">Moyenne générale</p>
+            <div class="flex items-end justify-between mt-4">
+                <h2 class="text-4xl font-bold text-blue-600">
+                    {{ $notes->count() > 0 ? number_format($notes->avg('note'), 1) : '—' }}
+                </h2>
+                <i class="bi bi-graph-up text-4xl text-blue-100"></i>
+            </div>
+        </div>
+
+        <!-- Matières -->
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 hover:shadow-md transition">
+            <p class="text-sm text-gray-500">Matières suivies</p>
+            <div class="flex items-end justify-between mt-4">
+                <h2 class="text-4xl font-bold text-violet-600">{{ $matieresCount ?? 0 }}</h2>
+                <i class="bi bi-book text-4xl text-violet-100"></i>
+            </div>
+        </div>
+
+        <!-- Prochain cours -->
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 hover:shadow-md transition">
+            <p class="text-sm text-gray-500">Prochain cours</p>
+
+            <div class="mt-4">
+                @if($prochainCours)
+                    <p class="font-semibold text-gray-900">
+                        {{ $prochainCours->cours->matiere->nom }}
                     </p>
-                </div>
-                <i class="fas fa-chart-line text-5xl text-blue-100"></i>
+                    <p class="text-sm text-gray-500 mt-1">
+                        {{ $prochainCours->jour }} • {{ $prochainCours->heure_debut }}
+                    </p>
+                @else
+                    <p class="text-gray-400">Aucun cours</p>
+                @endif
             </div>
         </div>
 
-        <!-- Nombre de Matières -->
-        <div class="bg-white rounded-3xl shadow p-6">
-            <div class="flex items-center justify-between">
-                <div>
-                    <p class="text-sm text-gray-500">Matières suivies</p>
-                    <p class="text-5xl font-bold text-violet-600 mt-3">{{ $matieresCount ?? 0 }}</p>
-                </div>
-                <i class="fas fa-book text-5xl text-violet-100"></i>
-            </div>
-        </div>
-
-        <!-- Prochain Cours -->
-        <div class="bg-white rounded-3xl shadow p-6">
-            <div class="flex items-center justify-between">
-                <div>
-                    <p class="text-sm text-gray-500">Prochain Cours</p>
-                    @if($prochainCours)
-                        <p class="text-lg font-semibold mt-3">{{ $prochainCours->cours->matiere->nom }}</p>
-                        <p class="text-sm text-gray-500">{{ $prochainCours->jour }} • {{ $prochainCours->heure_debut }}</p>
-                    @else
-                        <p class="text-lg font-semibold mt-3 text-gray-400">Aucun cours</p>
-                    @endif
-                </div>
-                <i class="fas fa-clock text-5xl text-amber-100"></i>
-            </div>
-        </div>
     </div>
 
+    <!-- CONTENT GRID -->
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        <!-- Dernières Notes -->
-        <!-- Mes Dernières Notes -->
-<div class="bg-white rounded-3xl shadow p-8">
-    <div class="flex justify-between items-center mb-6">
-        <h3 class="text-2xl font-semibold flex items-center gap-3">
-            <i class="fas fa-clipboard-list text-blue-600"></i>
-            Mes Dernières Notes
-        </h3>
-        <a href="{{ route('etudiant.notes.index') }}" class="text-blue-600 hover:underline text-sm font-medium">
-            Voir tout →
-        </a>
-    </div>
 
-    @if($notes->count() > 0)
-        <div class="space-y-5">
-            @foreach($notes->take(5) as $note)
-            <div class="flex justify-between items-center border-b pb-5 last:border-0 last:pb-0">
-                <div>
-                    <p class="font-semibold">
-                        {{ $note->cours->matiere->nom ?? 'Matière supprimée' }}
-                    </p>
-                    <p class="text-sm text-gray-500">
-                        {{ $note->type ?? '—' }}
-                    </p>
-                </div>
-                <div class="text-right">
-                    <span class="text-3xl font-bold {{ $note->note >= 10 ? 'text-green-600' : 'text-red-600' }}">
-                        {{ $note->note }}
-                    </span>
-                    <span class="text-gray-400">/20</span>
-                </div>
-            </div>
-            @endforeach
-        </div>
-    @else
-        <p class="text-gray-500 py-16 text-center">Aucune note disponible pour le moment.</p>
-    @endif
-</div>
-        <!-- Emploi du Temps -->
-        <div class="bg-white rounded-3xl shadow p-8">
+        <!-- NOTES -->
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+
             <div class="flex justify-between items-center mb-6">
-                <h3 class="text-2xl font-semibold flex items-center gap-3">
-                    <i class="fas fa-calendar-alt text-amber-600"></i>
-                    Emploi du Temps
+                <h3 class="text-xl font-semibold flex items-center gap-2">
+                    <i class="bi bi-journal-text text-[#243f73]"></i>
+                    Mes dernières notes
                 </h3>
-                <a href="{{ route('etudiant.emploi.index') }}" class="text-amber-600 hover:underline text-sm font-medium">
+
+                <a href="{{ route('etudiant.notes.index') }}"
+                   class="text-[#243f73] text-sm font-medium hover:underline">
                     Voir tout →
                 </a>
             </div>
-            @if($emplois->count() > 0)
+
+            @if($notes->count() > 0)
                 <div class="space-y-4">
-                    @foreach($emplois->take(5) as $emp)
-                    <div class="flex items-center gap-4 p-4 bg-gray-50 rounded-2xl">
-                        <div class="w-20 text-center">
-                            <p class="text-sm font-medium text-gray-500">{{ $emp->jour }}</p>
-                            <p class="text-lg font-bold">{{ $emp->heure_debut }}</p>
+                    @foreach($notes->take(5) as $note)
+                        <div class="flex justify-between items-center py-3 border-b last:border-0">
+
+                            <div>
+                                <p class="font-semibold text-gray-900">
+                                    {{ $note->cours->matiere->nom ?? 'Matière supprimée' }}
+                                </p>
+                                <p class="text-sm text-gray-500">
+                                    {{ $note->type ?? 'Évaluation' }}
+                                </p>
+                            </div>
+
+                            <div class="text-right">
+                                <span class="text-2xl font-bold
+                                    {{ $note->note >= 10 ? 'text-emerald-600' : 'text-red-500' }}">
+                                    {{ $note->note }}
+                                </span>
+                                <span class="text-gray-400">/20</span>
+                            </div>
+
                         </div>
-                        <div class="flex-1">
-                            <p class="font-semibold">{{ $emp->cours->matiere->nom }}</p>
-                            <p class="text-sm text-gray-600">{{ $emp->cours->classe->nom ?? '' }}</p>
-                        </div>
-                        <div class="text-right text-sm">
-                            <p class="text-gray-500">{{ $emp->heure_fin }}</p>
-                            <p class="text-xs text-gray-400">{{ $emp->cours->salle->nom ?? '—' }}</p>
-                        </div>
-                    </div>
                     @endforeach
                 </div>
             @else
-                <p class="text-gray-500 py-16 text-center">Aucun cours programmé cette semaine.</p>
+                <p class="text-center text-gray-400 py-10">
+                    Aucune note disponible
+                </p>
             @endif
+
         </div>
+
+        <!-- EMPLOI DU TEMPS -->
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-semibold flex items-center gap-2">
+                    <i class="bi bi-calendar-week text-[#243f73]"></i>
+                    Emploi du temps
+                </h3>
+
+                <a href="{{ route('etudiant.emploi.index') }}"
+                   class="text-[#243f73] text-sm font-medium hover:underline">
+                    Voir tout →
+                </a>
+            </div>
+
+            @if($emplois->count() > 0)
+                <div class="space-y-4">
+                    @foreach($emplois->take(5) as $emp)
+
+                        <div class="flex items-center justify-between p-4 bg-gray-50 rounded-xl hover:bg-gray-100 transition">
+
+                            <div class="w-20 text-center">
+                                <p class="text-xs text-gray-500">{{ $emp->jour }}</p>
+                                <p class="font-bold text-gray-900">{{ $emp->heure_debut }}</p>
+                            </div>
+
+                            <div class="flex-1 px-4">
+                                <p class="font-semibold text-gray-900">
+                                    {{ $emp->cours->matiere->nom }}
+                                </p>
+                                <p class="text-sm text-gray-500">
+                                    {{ $emp->cours->classe->nom ?? '' }}
+                                </p>
+                            </div>
+
+                            <div class="text-right">
+                                <p class="text-sm text-gray-500">{{ $emp->heure_fin }}</p>
+                                <p class="text-xs text-gray-400">
+                                    {{ $emp->cours->salle->nom ?? '—' }}
+                                </p>
+                            </div>
+
+                        </div>
+
+                    @endforeach
+                </div>
+            @else
+                <p class="text-center text-gray-400 py-10">
+                    Aucun cours programmé
+                </p>
+            @endif
+
+        </div>
+
     </div>
+
 </div>
 @endsection

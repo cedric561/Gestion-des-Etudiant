@@ -3,150 +3,210 @@
 @section('title', 'Filières - MonEcole')
 
 @section('admin-content')
-<div class="max-w-7xl mx-auto px-4 py-8">
+<div class="max-w-7xl mx-auto px-4 py-5">
 
-    <!-- Header -->
-    <div class="flex justify-between items-end mb-10">
+    {{-- HEADER --}}
+    <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-6">
+
         <div>
-            <h1 class="text-3xl font-bold text-gray-800">
+            <h1 class="text-2xl font-bold text-gray-800">
                 Gestion des Filières
             </h1>
 
-            <p class="text-gray-600 mt-1">
+            <p class="text-sm text-gray-500 mt-1">
                 Organisez les filières de votre établissement
             </p>
         </div>
 
         <a href="{{ route('admin.filieres.create') }}"
-           class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-2xl flex items-center gap-3 font-medium transition duration-200 shadow-sm hover:shadow-md">
-            <i class="fas fa-plus"></i>
+           class="h-11 px-5 bg-blue-600 hover:bg-blue-700
+                  text-white rounded-xl flex items-center
+                  justify-center gap-2 text-sm font-medium
+                  shadow-sm transition">
+
+            <i class="fas fa-plus text-xs"></i>
             Nouvelle Filière
+
         </a>
+
     </div>
 
-    <!-- Message succès -->
+    {{-- SUCCESS --}}
     @if(session('success'))
-        <div class="bg-green-100 border border-green-300 text-green-700 px-5 py-4 rounded-2xl mb-8 flex items-center gap-3">
+
+        <div class="mb-5 px-4 py-3 rounded-xl
+                    bg-green-50 border border-green-200
+                    text-green-700 text-sm flex items-center gap-2">
+
             <i class="fas fa-check-circle"></i>
+
             {{ session('success') }}
+
         </div>
+
     @endif
 
+    {{-- TABLE --}}
     @if($filieres->count() > 0)
 
-        <!-- Tableau -->
-        <div class="bg-white rounded-3xl shadow-sm overflow-hidden border border-gray-100">
+        <div class="bg-white border border-gray-100
+                    rounded-2xl shadow-sm overflow-hidden">
 
-            <table class="w-full">
+            <div class="overflow-x-auto">
 
-                <!-- Head -->
-                <thead class="bg-blue-50 border-b border-gray-100">
-                    <tr>
-                        <th class="px-8 py-5 text-left font-semibold text-gray-700">
-                            Nom de la Filière
-                        </th>
+                <table class="w-full">
 
-                        <th class="px-8 py-5 text-left font-semibold text-gray-700">
-                            Description
-                        </th>
+                    <thead class="bg-gray-50 border-b border-gray-100">
 
-                        <th class="px-8 py-5 text-right font-semibold text-gray-700">
-                            Actions
-                        </th>
-                    </tr>
-                </thead>
+                        <tr>
 
-                <!-- Body -->
-                <tbody class="divide-y divide-gray-100">
+                            <th class="px-5 py-4 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
+                                Filière
+                            </th>
 
-                    @foreach($filieres as $filiere)
+                            <th class="px-5 py-4 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
+                                Description
+                            </th>
 
-                    <tr class="hover:bg-blue-50/40 transition duration-200 group">
+                            <th class="px-5 py-4 text-right text-xs font-semibold uppercase tracking-wide text-gray-500">
+                                Actions
+                            </th>
 
-                        <!-- Nom -->
-                        <td class="px-8 py-6">
-                            <div class="font-semibold text-gray-800">
-                                {{ $filiere->nom }}
-                            </div>
-                        </td>
+                        </tr>
 
-                        <!-- Description -->
-                        <td class="px-8 py-6 text-gray-600">
+                    </thead>
 
-                            {!! $filiere->description
-                                ? e($filiere->description)
-                                : '<span class="text-gray-400 italic">Aucune description</span>'
-                            !!}
+                    <tbody class="divide-y divide-gray-100">
 
-                        </td>
+                        @foreach($filieres as $filiere)
 
-                        <!-- Actions -->
-                        <td class="px-8 py-6 text-right">
+                            <tr class="hover:bg-blue-50/20 transition">
 
-                            <div class="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 transition duration-200">
+                                {{-- NOM --}}
+                                <td class="px-5 py-4">
 
-                                <!-- Edit -->
-                                <a href="{{ route('admin.filieres.edit', $filiere) }}"
-                                   class="p-3 text-amber-600 hover:bg-amber-100 rounded-xl transition">
-                                    <i class="fas fa-edit"></i>
-                                </a>
+                                    <div class="flex items-center gap-3">
 
-                                <!-- Delete -->
-                                <form action="{{ route('admin.filieres.destroy', $filiere) }}"
-                                      method="POST"
-                                      class="inline">
+                                        <div class="w-10 h-10 rounded-full bg-blue-100
+                                                    flex items-center justify-center
+                                                    text-blue-600">
 
-                                    @csrf
-                                    @method('DELETE')
+                                            <i class="fas fa-layer-group text-sm"></i>
 
-                                    <button type="submit"
-                                            onclick="return confirm('Supprimer cette filière ?')"
-                                            class="p-3 text-red-600 hover:bg-red-100 rounded-xl transition">
+                                        </div>
 
-                                        <i class="fas fa-trash"></i>
+                                        <div>
+                                            <p class="text-sm font-semibold text-gray-800">
+                                                {{ $filiere->nom }}
+                                            </p>
 
-                                    </button>
-                                </form>
+                                            <p class="text-xs text-gray-500">
+                                                Filière
+                                            </p>
+                                        </div>
 
-                            </div>
+                                    </div>
 
-                        </td>
+                                </td>
 
-                    </tr>
+                                {{-- DESCRIPTION --}}
+                                <td class="px-5 py-4 text-sm text-gray-600">
 
-                    @endforeach
+                                    @if($filiere->description)
+                                        {{ $filiere->description }}
+                                    @else
+                                        <span class="text-gray-400 italic">
+                                            Aucune description
+                                        </span>
+                                    @endif
 
-                </tbody>
+                                </td>
 
-            </table>
+                                {{-- ACTIONS (VISIBLES TOUJOURS) --}}
+                                <td class="px-5 py-4">
+
+                                    <div class="flex justify-end items-center gap-2">
+
+                                        {{-- EDIT --}}
+                                        <a href="{{ route('admin.filieres.edit', $filiere) }}"
+                                           class="w-9 h-9 rounded-lg border border-gray-200
+                                                  flex items-center justify-center
+                                                  text-amber-600 hover:bg-amber-50 transition"
+                                           title="Modifier">
+
+                                            <i class="fas fa-edit text-sm"></i>
+
+                                        </a>
+
+                                        {{-- DELETE --}}
+                                        <form action="{{ route('admin.filieres.destroy', $filiere) }}"
+                                              method="POST">
+
+                                            @csrf
+                                            @method('DELETE')
+
+                                            <button type="submit"
+                                                    onclick="return confirm('Supprimer cette filière ?')"
+                                                    class="w-9 h-9 rounded-lg border border-gray-200
+                                                           flex items-center justify-center
+                                                           text-red-600 hover:bg-red-50 transition"
+                                                    title="Supprimer">
+
+                                                <i class="fas fa-trash text-sm"></i>
+
+                                            </button>
+
+                                        </form>
+
+                                    </div>
+
+                                </td>
+
+                            </tr>
+
+                        @endforeach
+
+                    </tbody>
+
+                </table>
+
+            </div>
 
         </div>
 
     @else
 
-        <!-- Empty State -->
-        <div class="bg-white rounded-3xl shadow-sm border border-gray-100 p-20 text-center">
+        {{-- EMPTY STATE --}}
+        <div class="bg-white border border-gray-100 rounded-2xl shadow-sm py-16">
 
-            <div class="mx-auto w-20 h-20 bg-blue-100 rounded-3xl flex items-center justify-center text-4xl mb-6">
-                📚
+            <div class="flex flex-col items-center justify-center text-center">
+
+                <div class="w-16 h-16 rounded-full bg-blue-50
+                            flex items-center justify-center mb-4">
+
+                    <i class="fas fa-layer-group text-2xl text-blue-500"></i>
+
+                </div>
+
+                <h3 class="text-lg font-semibold text-gray-700 mb-2">
+                    Aucune filière enregistrée
+                </h3>
+
+                <p class="text-sm text-gray-500 max-w-md">
+                    Commencez par créer une filière pour organiser vos formations.
+                </p>
+
+                <a href="{{ route('admin.filieres.create') }}"
+                   class="mt-5 inline-flex items-center gap-2 px-5 py-3
+                          bg-blue-600 hover:bg-blue-700 text-white
+                          rounded-xl text-sm font-medium transition">
+
+                    <i class="fas fa-plus text-xs"></i>
+                    Créer une filière
+
+                </a>
+
             </div>
-
-            <h3 class="text-2xl font-semibold text-gray-800">
-                Aucune filière enregistrée
-            </h3>
-
-            <p class="text-gray-500 mt-3 max-w-md mx-auto">
-                Commencez par créer vos premières filières pour organiser vos formations.
-            </p>
-
-            <a href="{{ route('admin.filieres.create') }}"
-               class="mt-8 inline-flex items-center gap-3 bg-blue-600 hover:bg-blue-700 text-white px-8 py-4 rounded-2xl font-medium transition duration-200 shadow-sm hover:shadow-md">
-
-                <i class="fas fa-plus"></i>
-
-                Créer la première filière
-
-            </a>
 
         </div>
 

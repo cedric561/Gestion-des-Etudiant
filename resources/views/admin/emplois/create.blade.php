@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', 'Ajouter un Horaire - EduGest')
+@section('title', 'Ajouter un Horaire - MonEcole')
 
 @section('admin-content')
 

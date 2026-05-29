@@ -116,7 +116,7 @@ public function notesByClasse(Classe $classe)
     public function destroy(Note $note)
     {
         $note->delete();
-        return redirect()->route('admin.notes.index')
+        return redirect()->route('professeur.notes.index')
                          ->with('success', 'Note supprimée avec succès.');
     }
 
@@ -189,6 +189,24 @@ public function mesNotes()
         ->get();
 
     return view('professeur.notes.index', compact('classes'));
+}
+
+/**
+ * Suppression d'une note par le professeur (sécurisée)
+ */
+public function destroyForProf(Note $note)
+{
+    $professeur = auth()->user()->professeur;
+
+    // Sécurité : Le professeur ne peut supprimer que ses propres notes
+    if ($note->cours->professeur_id !== $professeur->id) {
+        abort(403, 'Vous ne pouvez pas supprimer cette note.');
+    }
+
+    $note->delete();
+
+    return redirect()->back()
+                     ->with('success', 'Note supprimée avec succès.');
 }
 
 

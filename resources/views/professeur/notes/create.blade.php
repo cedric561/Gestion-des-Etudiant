@@ -4,246 +4,306 @@
 
 @section('prof-content')
 
-<div class="max-w-3xl mx-auto px-4 py-10">
+<div class="max-w-4xl mx-auto px-4 py-8">
 
     <!-- HEADER -->
-    <div class="mb-10">
-        <h1 class="text-3xl font-bold text-gray-800">Ajouter une Note</h1>
-        <p class="text-gray-600 mt-2">Remplissez les informations de l’évaluation</p>
+    <div class="mb-8">
+
+        <div class="flex items-center gap-3 mb-3">
+
+            <div class="w-12 h-12 rounded-2xl bg-blue-50 flex items-center justify-center">
+                <i class="bi bi-journal-check text-2xl text-[#243f73]"></i>
+            </div>
+
+            <div>
+                <h1 class="text-3xl font-bold text-gray-900">
+                    Ajouter une Note
+                </h1>
+
+                <p class="text-sm text-gray-500 mt-1">
+                    Remplissez les informations de l’évaluation
+                </p>
+            </div>
+
+        </div>
+
     </div>
 
-    <div class="bg-white rounded-3xl border border-gray-100 shadow-sm p-8">
+    <!-- CARD -->
+    <div class="bg-white rounded-3xl border border-gray-100 shadow-sm overflow-hidden">
+
+        <!-- TOP BAR -->
+        <div class="bg-gradient-to-r from-[#243f73] to-[#31529a] px-8 py-6">
+
+            <h2 class="text-white text-lg font-semibold">
+                Nouvelle évaluation
+            </h2>
+
+            <p class="text-blue-100 text-sm mt-1">
+                Veuillez renseigner correctement les informations
+            </p>
+
+        </div>
 
         <form method="POST" action="{{ route('professeur.notes.store') }}">
             @csrf
 
-            <div class="space-y-8">
+            <div class="p-8">
 
-                <!-- COURS -->
-                <div x-data="{ open:false, selected:'', value:'' }" class="relative">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
 
-                    <label class="block text-sm font-semibold text-gray-700 mb-2">
-                        Cours *
-                    </label>
+                    <!-- COURS -->
+                    <div x-data="{ open:false, selected:'', value:'' }" class="relative">
 
-                    <button type="button"
-                        @click="open = !open"
-                        class="w-full bg-white border border-gray-200 rounded-2xl px-5 py-4
-                               flex justify-between items-center
-                               hover:border-blue-400 focus:ring-4 focus:ring-blue-100 transition">
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">
+                            Cours *
+                        </label>
 
-                        <span x-text="selected || 'Sélectionner un cours'"></span>
+                        <button type="button"
+                            @click="open = !open"
+                            class="w-full bg-gray-50 border border-gray-200 rounded-2xl px-5 py-4
+                                   flex justify-between items-center text-left
+                                   hover:border-[#243f73]
+                                   hover:bg-white
+                                   focus:ring-4 focus:ring-blue-100
+                                   transition-all duration-200">
 
-                        <i class="fas fa-chevron-down text-gray-400"
-                           :class="open ? 'rotate-180 text-blue-500' : ''"></i>
-                    </button>
+                            <span x-text="selected || 'Sélectionner un cours'"></span>
 
-                    <div x-show="open"
-                         @click="open=false"
-                         class="fixed inset-0 z-40"></div>
+                            <i class="fas fa-chevron-down text-gray-400"
+                               :class="open ? 'rotate-180 text-[#243f73]' : ''"></i>
 
-                    <div x-show="open"
-                         class="absolute top-full left-0 w-full mt-2 z-50">
+                        </button>
 
-                        <div class="bg-white border border-gray-100 rounded-2xl shadow-xl overflow-hidden">
+                        <div x-show="open" @click="open=false" class="fixed inset-0 z-40"></div>
 
-                            <div class="max-h-60 overflow-y-auto">
+                        <div x-show="open" x-transition class="absolute top-full left-0 w-full mt-2 z-50">
+
+                            <div class="bg-white border border-gray-100 rounded-2xl shadow-2xl overflow-hidden max-h-56 overflow-y-auto">
 
                                 @foreach($cours as $cour)
                                     <div
-                                        @click="
-                                            selected='{{ $cour->matiere->nom }} - {{ $cour->classe->nom }}';
-                                            value='{{ $cour->id }}';
-                                            open=false
-                                        "
-                                        class="px-5 py-3 hover:bg-blue-50 cursor-pointer">
+                                        @click="selected='{{ $cour->matiere->nom }} - {{ $cour->classe->nom }}'; value='{{ $cour->id }}'; open=false"
+                                        class="px-5 py-4 hover:bg-blue-50 cursor-pointer transition">
 
-                                        {{ $cour->matiere->nom }} - {{ $cour->classe->nom }}
+                                        <p class="text-sm font-medium text-gray-800">
+                                            {{ $cour->matiere->nom }}
+                                        </p>
+
+                                        <p class="text-xs text-gray-500">
+                                            {{ $cour->classe->nom }}
+                                        </p>
 
                                     </div>
                                 @endforeach
 
                             </div>
+
                         </div>
+
+                        <input type="hidden" name="cours_id" :value="value">
+
                     </div>
 
-                    <input type="hidden" name="cours_id" :value="value">
-                </div>
+                    <!-- ETUDIANT -->
+                    <div x-data="{ open:false, selected:'', value:'' }" class="relative">
 
-                <!-- ETUDIANT -->
-                <div x-data="{ open:false, selected:'', value:'' }" class="relative">
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">
+                            Étudiant *
+                        </label>
 
-                    <label class="block text-sm font-semibold text-gray-700 mb-2">
-                        Étudiant *
-                    </label>
+                        <button type="button"
+                            @click="open = !open"
+                            class="w-full bg-gray-50 border border-gray-200 rounded-2xl px-5 py-4
+                                   flex justify-between items-center text-left
+                                   hover:border-[#243f73]
+                                   hover:bg-white
+                                   transition-all duration-200">
 
-                    <button type="button"
-                        @click="open = !open"
-                        class="w-full bg-white border border-gray-200 rounded-2xl px-5 py-4
-                               flex justify-between items-center
-                               hover:border-blue-400 focus:ring-4 focus:ring-blue-100 transition">
+                            <span x-text="selected || 'Sélectionner un étudiant'"></span>
 
-                        <span x-text="selected || 'Sélectionner un étudiant'"></span>
+                            <i class="fas fa-chevron-down text-gray-400"
+                               :class="open ? 'rotate-180 text-[#243f73]' : ''"></i>
 
-                        <i class="fas fa-chevron-down text-gray-400"></i>
-                    </button>
+                        </button>
 
-                    <div x-show="open"
-                         @click="open=false"
-                         class="fixed inset-0 z-40"></div>
+                        <div x-show="open" @click="open=false" class="fixed inset-0 z-40"></div>
 
-                    <div x-show="open"
-                         class="absolute top-full left-0 w-full mt-2 z-50">
+                        <div x-show="open" x-transition class="absolute top-full left-0 w-full mt-2 z-50">
 
-                        <div class="bg-white border border-gray-100 rounded-2xl shadow-xl overflow-hidden">
-
-                            <div class="max-h-60 overflow-y-auto">
+                            <div class="bg-white border border-gray-100 rounded-2xl shadow-2xl overflow-hidden max-h-56 overflow-y-auto">
 
                                 @foreach($cours as $cour)
                                     @foreach($cour->classe->etudiants as $etudiant)
-                                        <div
-                                            @click="
-                                                selected='{{ $etudiant->user->name }} ({{ $etudiant->matricule }})';
-                                                value='{{ $etudiant->id }}';
-                                                open=false
-                                            "
-                                            class="px-5 py-3 hover:bg-blue-50 cursor-pointer">
 
-                                            {{ $etudiant->user->name }} ({{ $etudiant->matricule }})
+                                        <div
+                                            @click="selected='{{ $etudiant->user->name }} ({{ $etudiant->matricule }})'; value='{{ $etudiant->id }}'; open=false"
+                                            class="px-5 py-4 hover:bg-blue-50 cursor-pointer transition">
+
+                                            <p class="text-sm font-medium text-gray-800">
+                                                {{ $etudiant->user->name }}
+                                            </p>
+
+                                            <p class="text-xs text-gray-500">
+                                                {{ $etudiant->matricule }}
+                                            </p>
 
                                         </div>
+
                                     @endforeach
                                 @endforeach
 
                             </div>
+
                         </div>
+
+                        <input type="hidden" name="etudiant_id" :value="value">
+
                     </div>
 
-                    <input type="hidden" name="etudiant_id" :value="value">
-                </div>
+                    <!-- TYPE NOTE (FIX + SCROLL PROPRE) -->
+                    <div x-data="{ open:false, selected:'', value:'' }" class="relative">
 
-                <!-- TYPE NOTE -->
-                <div x-data="{ open:false, selected:'', value:'' }" class="relative">
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">
+                            Type de note *
+                        </label>
 
-                    <label class="block text-sm font-semibold text-gray-700 mb-2">
-                        Type de note *
-                    </label>
+                        <button type="button"
+                            @click="open = !open"
+                            class="w-full bg-gray-50 border border-gray-200 rounded-2xl px-5 py-4
+                                   flex justify-between items-center
+                                   hover:border-[#243f73]
+                                   hover:bg-white transition">
 
-                    <button type="button"
-                        @click="open = !open"
-                        class="w-full bg-white border border-gray-200 rounded-2xl px-5 py-4
-                               flex justify-between items-center
-                               hover:border-blue-400 focus:ring-4 focus:ring-blue-100 transition">
+                            <span x-text="selected || 'Sélectionner un type'"></span>
 
-                        <span x-text="selected || 'Sélectionner un type'"></span>
+                            <i class="fas fa-chevron-down text-gray-400"
+                               :class="open ? 'rotate-180 text-[#243f73]' : ''"></i>
 
-                        <i class="fas fa-chevron-down text-gray-400"></i>
-                    </button>
+                        </button>
 
-                    <div x-show="open"
-                         @click="open=false"
-                         class="fixed inset-0 z-40"></div>
+                        <div x-show="open" @click="open=false" class="fixed inset-0 z-40"></div>
 
-                    <div x-show="open"
-                         class="absolute top-full left-0 w-full mt-2 z-50">
+                        <!-- DROPDOWN AVEC SCROLL -->
+                        <div x-show="open" x-transition
+                             class="absolute top-full left-0 w-full mt-2 z-50">
 
-                        <div class="bg-white border border-gray-100 rounded-2xl shadow-xl">
+                            <div class="bg-white border border-gray-100 rounded-2xl shadow-2xl overflow-hidden">
 
-                            @foreach(['Devoir','Examen','Contrôle','Participation','Autre'] as $type)
-                                <div
-                                    @click="selected='{{ $type }}'; value='{{ $type }}'; open=false"
-                                    class="px-5 py-3 hover:bg-blue-50 cursor-pointer">
+                                <div class="max-h-56 overflow-y-auto">
 
-                                    {{ $type }}
+                                    @foreach(['Devoir','Examen','Contrôle','Participation','Autre'] as $type)
+
+                                        <div
+                                            @click="selected='{{ $type }}'; value='{{ $type }}'; open=false"
+                                            class="px-5 py-4 hover:bg-blue-50 cursor-pointer transition text-sm text-gray-700 border-b border-gray-100 last:border-0">
+
+                                            {{ $type }}
+
+                                        </div>
+
+                                    @endforeach
 
                                 </div>
-                            @endforeach
+
+                            </div>
 
                         </div>
+
+                        <input type="hidden" name="type" :value="value">
+
                     </div>
 
-                    <input type="hidden" name="type" :value="value">
-                </div>
+                    <!-- SEMESTRE -->
+                    <div x-data="{ open:false, selected:'', value:'' }" class="relative">
 
-                <!-- SEMESTRE -->
-                <div x-data="{ open:false, selected:'', value:'' }" class="relative">
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">
+                            Semestre *
+                        </label>
 
-                    <label class="block text-sm font-semibold text-gray-700 mb-2">
-                        Semestre *
-                    </label>
+                        <button type="button"
+                            @click="open = !open"
+                            class="w-full bg-gray-50 border border-gray-200 rounded-2xl px-5 py-4
+                                   flex justify-between items-center
+                                   hover:border-[#243f73]
+                                   hover:bg-white transition">
 
-                    <button type="button"
-                        @click="open = !open"
-                        class="w-full bg-white border border-gray-200 rounded-2xl px-5 py-4
-                               flex justify-between items-center">
+                            <span x-text="selected || 'Sélectionner un semestre'"></span>
 
-                        <span x-text="selected || 'Sélectionner un semestre'"></span>
+                            <i class="fas fa-chevron-down text-gray-400"
+                               :class="open ? 'rotate-180 text-[#243f73]' : ''"></i>
 
-                        <i class="fas fa-chevron-down text-gray-400"></i>
-                    </button>
+                        </button>
 
-                    <div x-show="open"
-                         @click="open=false"
-                         class="fixed inset-0 z-40"></div>
+                        <div x-show="open" @click="open=false" class="fixed inset-0 z-40"></div>
 
-                    <div x-show="open"
-                         class="absolute top-full left-0 w-full mt-2 z-50">
+                        <div x-show="open" x-transition class="absolute top-full left-0 w-full mt-2 z-50">
 
-                        <div class="bg-white border border-gray-100 rounded-2xl shadow-xl">
+                            <div class="bg-white border border-gray-100 rounded-2xl shadow-2xl overflow-hidden">
 
-                            @foreach(['Semestre 1','Semestre 2'] as $sem)
-                                <div
-                                    @click="selected='{{ $sem }}'; value='{{ $sem }}'; open=false"
-                                    class="px-5 py-3 hover:bg-blue-50 cursor-pointer">
+                                @foreach(['Semestre 1','Semestre 2'] as $sem)
 
-                                    {{ $sem }}
+                                    <div
+                                        @click="selected='{{ $sem }}'; value='{{ $sem }}'; open=false"
+                                        class="px-5 py-4 hover:bg-blue-50 cursor-pointer transition">
 
-                                </div>
-                            @endforeach
+                                        {{ $sem }}
+
+                                    </div>
+
+                                @endforeach
+
+                            </div>
 
                         </div>
+
+                        <input type="hidden" name="semestre" :value="value">
+
                     </div>
 
-                    <input type="hidden" name="semestre" :value="value">
                 </div>
 
                 <!-- NOTE -->
-                <div>
+                <div class="mt-6">
+
                     <label class="block text-sm font-semibold text-gray-700 mb-2">
                         Note /20 *
                     </label>
 
                     <input type="number" name="note" min="0" max="20" step="0.25"
-                        class="w-full bg-white border border-gray-200 rounded-2xl px-5 py-4
-                               shadow-sm
-                               focus:outline-none focus:ring-4 focus:ring-blue-100
-                               focus:border-blue-500 hover:border-blue-400 transition">
+                        class="w-full bg-gray-50 border border-gray-200 rounded-2xl px-5 py-4
+                               focus:ring-4 focus:ring-blue-100 focus:border-[#243f73]
+                               hover:border-[#243f73] transition">
+
                 </div>
 
-            </div>
+                <!-- ACTIONS -->
+                <div class="mt-10 flex flex-col sm:flex-row gap-4">
 
-            <!-- ACTIONS -->
-            <div class="mt-10 flex gap-4">
+                    <button type="submit"
+                        class="flex-1 bg-[#243f73] hover:bg-[#1e3560]
+                               text-white py-4 rounded-2xl font-semibold">
 
-                <button type="submit"
-                    class="flex-1 bg-blue-600 hover:bg-blue-700 text-white
-                           py-4 rounded-2xl font-semibold shadow-sm transition">
+                        Enregistrer
 
-                    Enregistrer la note
-                </button>
+                    </button>
 
-                <a href="{{ route('professeur.dashboard') }}"
-                    class="flex-1 text-center bg-gray-100 hover:bg-gray-200
-                           text-gray-700 py-4 rounded-2xl font-medium transition">
+                    <a href="{{ route('professeur.dashboard') }}"
+                        class="flex-1 text-center bg-gray-100 hover:bg-gray-200
+                               text-gray-700 py-4 rounded-2xl font-medium">
 
-                    Retour
-                </a>
+                        Retour
+
+                    </a>
+
+                </div>
 
             </div>
 
         </form>
 
     </div>
+
 </div>
 
 <script src="https://unpkg.com/alpinejs" defer></script>

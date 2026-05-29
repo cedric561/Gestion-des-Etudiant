@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', 'Créer un Nouveau Cours - EduGest')
+@section('title', 'Créer un Nouveau Cours - MonEcole')
 
 @section('admin-content')
 <div class="max-w-2xl mx-auto px-4 py-8">

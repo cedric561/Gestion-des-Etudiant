@@ -1,95 +1,101 @@
 @extends('layouts.admin')
 
-@section('title', 'Étudiants par Année - EduGest')
+@section('title', 'Étudiants par Année - MonEcole')
 
 @section('admin-content')
 
-<div class="max-w-7xl mx-auto px-4 py-10">
+<div class="max-w-7xl mx-auto px-4 py-8">
 
     <!-- HEADER -->
-    <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-6 mb-10">
+    <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-5 mb-8">
 
         <div>
-            <h1 class="text-3xl font-bold text-gray-800 tracking-tight">
+            <h1 class="text-2xl font-semibold text-gray-900">
                 Gestion des Étudiants
             </h1>
 
-            <p class="text-gray-600 mt-2">
-                Sélectionnez une année académique pour consulter les étudiants
+            <p class="text-sm text-gray-500 mt-1">
+                Sélectionnez une année académique
             </p>
         </div>
 
         <a href="{{ route('admin.etudiants.create') }}"
-           class="inline-flex items-center justify-center gap-3
-                  bg-blue-600 hover:bg-blue-700 text-white
-                  px-6 py-3.5 rounded-2xl font-medium
-                  transition shadow-sm hover:shadow-md">
+           class="inline-flex items-center gap-2
+                  bg-indigo-600 hover:bg-indigo-700
+                  text-white px-4 py-2.5 rounded-xl
+                  text-sm font-medium shadow-sm
+                  transition">
 
-            <i class="fas fa-plus"></i>
-            Nouvel Étudiant
+            <i class="fas fa-plus text-xs"></i>
+            Nouvel étudiant
         </a>
 
     </div>
 
     <!-- GRID -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
 
         @foreach($annees as $annee)
 
             <div class="group bg-white border border-gray-100
-                        rounded-3xl p-7
-                        hover:border-blue-300 hover:shadow-lg
-                        transition-all duration-300 hover:-translate-y-1">
+                        rounded-2xl p-5
+                        hover:border-indigo-200 hover:shadow-md
+                        transition-all duration-200">
 
                 <!-- HEADER -->
                 <div class="flex items-start justify-between">
 
                     <div>
-                        <span class="text-xs font-semibold text-blue-600 uppercase tracking-wider">
+                        <p class="text-xs font-medium text-indigo-600">
                             Année académique
-                        </span>
+                        </p>
 
-                        <h2 class="mt-2 text-2xl font-bold text-gray-800 group-hover:text-blue-600 transition">
+                        <h2 class="mt-1 text-lg font-semibold text-gray-900
+                                   group-hover:text-indigo-600 transition">
                             {{ $annee->libelle }}
                         </h2>
                     </div>
 
-                    <!-- ICON -->
-                    <div class="w-12 h-12 rounded-2xl bg-blue-50
+                    <div class="w-10 h-10 rounded-xl bg-indigo-50
                                 flex items-center justify-center
-                                group-hover:bg-blue-100 transition">
+                                text-indigo-600">
 
-                        <i class="fas fa-graduation-cap text-blue-600"></i>
+                        <i class="fas fa-graduation-cap text-sm"></i>
 
                     </div>
 
                 </div>
 
                 <!-- COUNT -->
-                <div class="mt-10">
+                <div class="mt-6 flex items-end justify-between">
 
-                    <p class="text-5xl font-extrabold text-blue-600">
-                        {{ $annee->etudiants_count ?? 0 }}
-                    </p>
+                    <div>
+                        <p class="text-3xl font-bold text-indigo-600">
+                            {{ $annee->etudiants_count ?? 0 }}
+                        </p>
+                        <p class="text-xs text-gray-500">
+                            étudiants
+                        </p>
+                    </div>
 
-                    <p class="text-gray-500 mt-2">
-                        Étudiants inscrits
-                    </p>
+                    <span class="text-xs text-gray-400">
+                        total
+                    </span>
 
                 </div>
 
                 <!-- BUTTON -->
                 <a href="{{ route('admin.etudiants.classes-by-annee', $annee) }}"
-                   class="mt-8 inline-flex items-center justify-center w-full
-                          bg-white border border-gray-200
-                          text-gray-700 font-medium
-                          py-3.5 rounded-2xl
-                          hover:bg-blue-600 hover:text-white hover:border-blue-600
-                          transition-all duration-300">
+                   class="mt-5 inline-flex items-center justify-center w-full
+                          bg-gray-50 border border-gray-100
+                          text-gray-700 text-sm font-medium
+                          py-2.5 rounded-xl
+                          hover:bg-indigo-600 hover:text-white
+                          transition">
 
                     Voir les classes
 
-                    <i class="fas fa-arrow-right ml-2 text-sm"></i>
+                    <i class="fas fa-arrow-right ml-2 text-xs"></i>
 
                 </a>
 

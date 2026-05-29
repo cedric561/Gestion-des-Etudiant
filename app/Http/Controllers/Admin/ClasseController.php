@@ -16,21 +16,18 @@ class ClasseController extends Controller
 
     $classes = Classe::with('filiere')
 
-        // Filtre année académique
         ->when($anneeActive, function ($query) use ($anneeActive) {
             $query->where('annee_academique_id', $anneeActive->id);
         })
 
-        // 🔥 FILTRE FILIÈRE (AJOUTÉ)
         ->when($request->filled('filiere'), function ($query) use ($request) {
             $query->where('filiere_id', $request->filiere);
         })
 
         ->latest()
         ->paginate(15)
-        ->withQueryString(); // 👈 garde le filtre dans la pagination
+        ->withQueryString();
 
-    // Liste des filières pour le select
     $filieres = Filiere::orderBy('nom')->get();
 
     return view('admin.classes.index', compact(
@@ -69,6 +66,13 @@ class ClasseController extends Controller
                          ->with('success', 'Classe créée avec succès.');
     }
 
+    public function edit(Classe $classe)
+{
+    $filieres = Filiere::all();
+    $annees = AnneeAcademique::all();
+    return view('admin.classes.edit', compact('classe', 'filieres', 'annees'));
+}
+
 
 
     public function update(Request $request, Classe $classe)
@@ -89,7 +93,6 @@ class ClasseController extends Controller
 {
     $classe = Classe::findOrFail($id);
 
-    // Si tu veux vérifier les relations (optionnel mais pro)
     if ($classe->etudiants()->count() > 0) {
         return redirect()->back()->with('error', 'Impossible de supprimer cette classe car elle contient des étudiants.');
     }

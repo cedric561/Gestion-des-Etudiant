@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', 'Ajouter un Nouvel Étudiant - EduGest')
+@section('title', 'Ajouter un Nouvel Étudiant - MonEcole')
 
 @section('admin-content')
 

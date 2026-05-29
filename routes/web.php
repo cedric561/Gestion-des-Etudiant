@@ -91,6 +91,8 @@ Route::prefix('professeur')->middleware(['auth', 'professeur'])->group(function 
          ->name('professeur.notes.index');
     Route::get('/notes/classe/{classe}', [App\Http\Controllers\Admin\NoteController::class, 'notesByClasse'])
          ->name('professeur.notes.show-by-classe');
+    Route::delete('/notes/{note}', [App\Http\Controllers\Admin\NoteController::class, 'destroyForProf'])
+         ->name('professeur.notes.destroy');
 });
 
 // ====================== ÉTUDIANT ======================

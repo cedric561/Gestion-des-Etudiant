@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Etudiant;
 use App\Models\User;
 use App\Models\Classe;
+use App\Models\Matiere;
 use App\Models\Filiere;
 use App\Models\AnneeAcademique;
 use App\Models\EmploiDuTemps;
@@ -217,4 +218,12 @@ public function dashboard()
         $etudiant->delete();
         return back()->with('success', 'Étudiant supprimé avec succès.');
     }
+
+
+    public function mesMatieres()
+{
+    $matieres = Matiere::all(); // ou la requête que tu utilises
+
+    return view('etudiant.matieres.index', compact('matieres'));
+}
 }

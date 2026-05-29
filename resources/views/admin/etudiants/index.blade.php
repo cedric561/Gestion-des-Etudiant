@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', 'Notes par Classe - EduGest')
+@section('title', 'Notes par Classe - MonEcole')
 
 @section('admin-content')
 <div class="max-w-7xl mx-auto px-4 py-8">
@@ -12,7 +12,7 @@
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         @forelse($classes as $classe)
         <div class="bg-white border border-gray-100 hover:border-gray-300 rounded-3xl p-6 transition-all hover:shadow-md">
-            
+
             <!-- En-tête avec badge -->
             <div class="flex justify-between items-start mb-4">
                 <div>
@@ -36,7 +36,7 @@
             </div>
 
             <!-- Bouton -->
-            <a href="{{ route('admin.notes.show-by-classe', $classe) }}" 
+            <a href="{{ route('admin.notes.show-by-classe', $classe) }}"
                class="mt-8 block w-full text-center border border-gray-300 hover:bg-gray-50 hover:border-gray-400 py-3.5 rounded-2xl font-medium transition-all">
                 Voir les notes de cette classe
             </a>

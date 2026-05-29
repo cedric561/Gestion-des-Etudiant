@@ -3,37 +3,36 @@
 @section('title', 'Gestion des Cours - MonEcole')
 
 @section('admin-content')
-<div class="max-w-7xl mx-auto px-4 py-8">
+<div class="max-w-7xl mx-auto px-4 py-5">
 
-    <!-- HEADER -->
-    <div class="flex flex-col lg:flex-row justify-between lg:items-end gap-6 mb-10">
+    {{-- HEADER --}}
+    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
 
         <div>
-            <h1 class="text-3xl font-bold text-gray-800">
+            <h1 class="text-2xl font-bold text-gray-800">
                 Gestion des Cours
             </h1>
 
-            <p class="text-gray-600 mt-2">
-                Gérez les cours et les affectations des professeurs.
+            <p class="text-sm text-gray-500 mt-1">
+                Gérez les cours et les affectations des professeurs
             </p>
         </div>
 
-        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 w-full lg:w-auto">
+        <div class="flex flex-col sm:flex-row gap-3 w-full lg:w-auto">
 
-            <!-- FILTRE PROFESSEUR -->
-            <div class="relative w-full sm:w-80"
+            {{-- FILTRE --}}
+            <div class="relative w-full sm:w-72"
                  x-data="{ open: false }">
 
-                <!-- BUTTON -->
+                {{-- BUTTON --}}
                 <button type="button"
                         @click="open = !open"
-                        class="w-full bg-white border border-gray-200 rounded-2xl px-5 py-3.5
-                               flex items-center justify-between
-                               hover:border-blue-400 hover:shadow-sm
-                               focus:outline-none focus:ring-4 focus:ring-blue-100
-                               transition">
+                        class="w-full h-11 px-4 bg-white border border-gray-200
+                               rounded-xl flex items-center justify-between
+                               hover:border-blue-400 focus:ring-4
+                               focus:ring-blue-100 transition">
 
-                    <span class="text-gray-700 font-medium truncate">
+                    <span class="truncate text-sm font-medium text-gray-700">
 
                         @if(request('professeur_id'))
 
@@ -51,60 +50,60 @@
 
                     </span>
 
-                    <i class="fas fa-chevron-down text-gray-400 transition duration-200"
+                    <i class="fas fa-chevron-down text-xs text-gray-400 transition duration-200"
                        :class="open ? 'rotate-180 text-blue-500' : ''"></i>
 
                 </button>
 
-                <!-- OVERLAY -->
+                {{-- OVERLAY --}}
                 <div x-show="open"
+                     x-transition.opacity
                      class="fixed inset-0 z-40"
                      @click="open = false">
                 </div>
 
-                <!-- DROPDOWN -->
+                {{-- DROPDOWN --}}
                 <div x-show="open"
                      x-transition
-                     class="absolute left-0 right-0 top-full mt-2 z-50
-                            bg-white border border-gray-200 rounded-xl
+                     class="absolute z-50 mt-2 w-full bg-white
+                            border border-gray-100 rounded-xl
                             shadow-lg overflow-hidden">
 
-                    <div class="max-h-60 overflow-y-auto">
+                    <div class="max-h-64 overflow-y-auto">
 
-                        <!-- TOUS -->
+                        {{-- TOUS --}}
                         <a href="{{ route('admin.cours.index') }}"
-                           class="flex items-center px-5 py-3
-                                  hover:bg-blue-50 transition
+                           class="flex items-center gap-3 px-4 py-3 text-sm transition
                                   {{ !request('professeur_id')
                                       ? 'bg-blue-50 text-blue-600 font-semibold'
-                                      : 'text-gray-700' }}">
+                                      : 'text-gray-700 hover:bg-gray-50' }}">
 
-                            <i class="fas fa-layer-group mr-3 text-sm"></i>
+                            <i class="fas fa-layer-group text-xs"></i>
 
                             Tous les professeurs
 
                         </a>
 
-                        <!-- LISTE -->
+                        {{-- LISTE --}}
                         @foreach($professeurs as $prof)
 
                             <a href="{{ route('admin.cours.index', ['professeur_id' => $prof->id]) }}"
-                               class="flex items-center justify-between px-5 py-3
-                                      hover:bg-blue-50 transition
+                               class="flex items-center justify-between
+                                      px-4 py-3 text-sm transition
                                       {{ request('professeur_id') == $prof->id
                                           ? 'bg-blue-50 text-blue-600 font-semibold'
-                                          : 'text-gray-700' }}">
+                                          : 'text-gray-700 hover:bg-gray-50' }}">
 
-                                <div class="flex items-center gap-3">
+                                <div class="flex items-center gap-2">
 
-                                    <span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span>
+                                    <span class="w-2 h-2 rounded-full bg-blue-500"></span>
 
                                     {{ $prof->user->name }}
 
                                 </div>
 
                                 @if(request('professeur_id') == $prof->id)
-                                    <i class="fas fa-check text-sm"></i>
+                                    <i class="fas fa-check text-xs"></i>
                                 @endif
 
                             </a>
@@ -117,13 +116,14 @@
 
             </div>
 
-            <!-- BUTTON -->
+            {{-- AJOUT --}}
             <a href="{{ route('admin.cours.create') }}"
-               class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3.5 rounded-2xl
-                      flex items-center justify-center gap-3 font-medium
-                      transition shadow-sm hover:shadow-md whitespace-nowrap">
+               class="h-11 px-5 bg-blue-600 hover:bg-blue-700
+                      text-white rounded-xl flex items-center
+                      justify-center gap-2 text-sm font-medium
+                      shadow-sm transition whitespace-nowrap">
 
-                <i class="fas fa-plus"></i>
+                <i class="fas fa-plus text-xs"></i>
 
                 Nouveau Cours
 
@@ -133,11 +133,12 @@
 
     </div>
 
-    <!-- SUCCESS -->
+    {{-- SUCCESS --}}
     @if(session('success'))
 
-        <div class="bg-green-50 border border-green-200 text-green-700
-                    px-5 py-4 rounded-2xl mb-6 flex items-center gap-3">
+        <div class="mb-5 flex items-center gap-3
+                    px-4 py-3 rounded-xl border border-green-200
+                    bg-green-50 text-green-700 text-sm">
 
             <i class="fas fa-check-circle"></i>
 
@@ -147,129 +148,183 @@
 
     @endif
 
-    <!-- TABLE -->
-    <div class="bg-white rounded-3xl border border-gray-100
-                shadow-sm overflow-hidden">
+    {{-- TABLE --}}
+    <div class="bg-white border border-gray-100
+                rounded-2xl shadow-sm overflow-hidden">
 
-        <table class="w-full">
+        <div class="overflow-x-auto">
 
-            <thead class="bg-blue-50 border-b border-gray-100">
+            <table class="w-full">
 
-                <tr>
-
-                    <th class="px-8 py-5 text-left font-semibold text-gray-700">
-                        Matière
-                    </th>
-
-                    <th class="px-8 py-5 text-left font-semibold text-gray-700">
-                        Professeur
-                    </th>
-
-                    <th class="px-8 py-5 text-left font-semibold text-gray-700">
-                        Classe
-                    </th>
-
-                    <th class="px-8 py-5 text-left font-semibold text-gray-700">
-                        Salle
-                    </th>
-
-                    <th class="px-8 py-5 text-right font-semibold text-gray-700">
-                        Actions
-                    </th>
-
-                </tr>
-
-            </thead>
-
-            <tbody class="divide-y divide-gray-100">
-
-                @forelse($cours as $cour)
-
-                    <tr class="hover:bg-blue-50/40 transition group">
-
-                        <td class="px-8 py-6 font-medium text-gray-800">
-                            {{ $cour->matiere->nom ?? '—' }}
-                        </td>
-
-                        <td class="px-8 py-6 text-gray-700">
-                            {{ $cour->professeur->user->name ?? '—' }}
-                        </td>
-
-                        <td class="px-8 py-6 text-gray-600">
-                            {{ $cour->classe->nom ?? '—' }}
-                        </td>
-
-                        <td class="px-8 py-6 text-gray-600">
-                            {{ $cour->salle->nom ?? '—' }}
-                        </td>
-
-                        <td class="px-8 py-6 text-right">
-
-                            <div class="flex justify-end gap-2 opacity-0
-                                        group-hover:opacity-100 transition">
-
-                                <!-- EDIT -->
-                                <a href="{{ route('admin.cours.edit', $cour) }}"
-                                   class="p-3 text-amber-600 hover:bg-amber-100
-                                          rounded-xl transition">
-
-                                    <i class="fas fa-edit"></i>
-
-                                </a>
-
-                                <!-- DELETE -->
-                                <form action="{{ route('admin.cours.destroy', $cour) }}"
-                                      method="POST">
-
-                                    @csrf
-                                    @method('DELETE')
-
-                                    <button type="submit"
-                                            onclick="return confirm('Supprimer ce cours ?')"
-                                            class="p-3 text-red-600 hover:bg-red-100
-                                                   rounded-xl transition">
-
-                                        <i class="fas fa-trash"></i>
-
-                                    </button>
-
-                                </form>
-
-                            </div>
-
-                        </td>
-
-                    </tr>
-
-                @empty
+                <thead class="bg-gray-50 border-b border-gray-100">
 
                     <tr>
 
-                        <td colspan="5"
-                            class="text-center py-16 text-gray-500">
+                        <th class="px-5 py-4 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
+                            Matière
+                        </th>
 
-                            Aucun cours trouvé pour ce professeur.
+                        <th class="px-5 py-4 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
+                            Professeur
+                        </th>
 
-                        </td>
+                        <th class="px-5 py-4 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
+                            Classe
+                        </th>
+
+                        <th class="px-5 py-4 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
+                            Salle
+                        </th>
+
+                        <th class="px-5 py-4 text-right text-xs font-semibold uppercase tracking-wide text-gray-500">
+                            Actions
+                        </th>
 
                     </tr>
 
-                @endforelse
+                </thead>
 
-            </tbody>
+                <tbody class="divide-y divide-gray-100">
 
-        </table>
+                    @forelse($cours as $cour)
+
+                        <tr class="hover:bg-blue-50/30 transition">
+
+                            {{-- MATIERE --}}
+                            <td class="px-5 py-4">
+
+                                <div class="flex items-center gap-3">
+
+                                    <div class="w-10 h-10 rounded-full bg-blue-100
+                                                flex items-center justify-center
+                                                text-blue-600">
+
+                                        <i class="fas fa-book text-sm"></i>
+
+                                    </div>
+
+                                    <div>
+                                        <p class="text-sm font-semibold text-gray-800">
+                                            {{ $cour->matiere->nom ?? '—' }}
+                                        </p>
+
+                                        <p class="text-xs text-gray-500">
+                                            Cours
+                                        </p>
+                                    </div>
+
+                                </div>
+
+                            </td>
+
+                            {{-- PROF --}}
+                            <td class="px-5 py-4 text-sm text-gray-700">
+                                {{ $cour->professeur->user->name ?? '—' }}
+                            </td>
+
+                            {{-- CLASSE --}}
+                            <td class="px-5 py-4">
+
+                                <span class="inline-flex items-center px-3 py-1
+                                             rounded-full bg-gray-100
+                                             text-gray-700 text-xs font-medium">
+
+                                    {{ $cour->classe->nom ?? '—' }}
+
+                                </span>
+
+                            </td>
+
+                            {{-- SALLE --}}
+                            <td class="px-5 py-4 text-sm text-gray-600">
+                                {{ $cour->salle->nom ?? '—' }}
+                            </td>
+
+                            {{-- ACTIONS --}}
+                            <td class="px-5 py-4">
+
+                                <div class="flex justify-end items-center gap-2">
+
+                                    {{-- EDIT --}}
+                                    <a href="{{ route('admin.cours.edit', $cour) }}"
+                                       class="w-9 h-9 rounded-lg border border-gray-200
+                                              flex items-center justify-center
+                                              text-amber-600 hover:bg-amber-50 transition">
+
+                                        <i class="fas fa-edit text-sm"></i>
+
+                                    </a>
+
+                                    {{-- DELETE --}}
+                                    <form action="{{ route('admin.cours.destroy', $cour) }}"
+                                          method="POST">
+
+                                        @csrf
+                                        @method('DELETE')
+
+                                        <button type="submit"
+                                                onclick="return confirm('Supprimer ce cours ?')"
+                                                class="w-9 h-9 rounded-lg border border-gray-200
+                                                       flex items-center justify-center
+                                                       text-red-600 hover:bg-red-50 transition">
+
+                                            <i class="fas fa-trash text-sm"></i>
+
+                                        </button>
+
+                                    </form>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                    @empty
+
+                        <tr>
+
+                            <td colspan="5" class="py-16 text-center">
+
+                                <div class="flex flex-col items-center justify-center text-gray-400">
+
+                                    <div class="w-16 h-16 rounded-full bg-blue-50
+                                                flex items-center justify-center mb-4">
+
+                                        <i class="fas fa-book-open text-2xl text-blue-500"></i>
+
+                                    </div>
+
+                                    <h3 class="text-lg font-semibold text-gray-700 mb-2">
+                                        Aucun cours trouvé
+                                    </h3>
+
+                                    <p class="text-sm text-gray-500">
+                                        Aucun cours n'est associé à ce professeur.
+                                    </p>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                    @endforelse
+
+                </tbody>
+
+            </table>
+
+        </div>
 
     </div>
 
-    <!-- PAGINATION -->
-    <div class="mt-8">
+    {{-- PAGINATION --}}
+    <div class="mt-5">
         {{ $cours->links() }}
     </div>
 
 </div>
 
-<!-- ALPINE -->
 <script src="https://unpkg.com/alpinejs" defer></script>
-
 @endsection
