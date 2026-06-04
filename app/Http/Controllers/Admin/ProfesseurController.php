@@ -107,6 +107,15 @@ class ProfesseurController extends Controller
             ->with('success', 'Professeur ajouté avec succès.');
     }
 
+
+
+
+
+    public function edit(Professeur $professeur)
+{
+    return view('admin.professeurs.edit', compact('professeur'));
+}
+
     public function update(Request $request, Professeur $professeur)
     {
         $request->validate([

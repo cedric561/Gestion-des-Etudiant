@@ -60,7 +60,7 @@
                     <tr>
 
                         <th class="px-5 py-4 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
-                            #
+                            N°
                         </th>
 
                         <th class="px-5 py-4 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">

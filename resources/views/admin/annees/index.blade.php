@@ -58,7 +58,7 @@
                     <tr>
 
                         <th class="px-5 py-4 text-left text-xs font-semibold uppercase text-gray-500">
-                            #
+                            N°
                         </th>
 
                         <th class="px-5 py-4 text-left text-xs font-semibold uppercase text-gray-500">
@@ -166,7 +166,7 @@
                                     @else
 
                                         <span class="text-xs text-gray-400">
-                                            Année active
+                                            Année en cour
                                         </span>
 
                                     @endif

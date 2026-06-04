@@ -8,142 +8,105 @@
 
     <div class="bg-white rounded-3xl shadow-sm border border-gray-100 p-8">
 
-        <h2 class="text-2xl font-bold text-gray-800 mb-10">
+        <h2 class="text-2xl font-bold text-gray-800 mb-8">
             Modifier la Classe
         </h2>
 
-        <form method="POST" action="{{ route('admin.classes.update', ['class' => $classe]) }}">
+        {{-- Erreurs --}}
+        @if ($errors->any())
+            <div class="mb-6 bg-red-50 border border-red-200 text-red-700 rounded-2xl p-4">
+                <ul class="list-disc list-inside space-y-1">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
+        <form action="{{ route('admin.classes.update', ['class' => $classe->id]) }}" method="POST">
             @csrf
             @method('PUT')
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
 
-                <!-- NOM -->
+                {{-- Nom --}}
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-2">
-                        Nom de la Classe *
+                        Nom de la classe *
                     </label>
-                    <input type="text"
-                           name="nom"
-                           value="{{ old('nom', $classe->nom) }}"
-                           required
-                           placeholder="ex: 1A IDA"
-                           class="w-full border border-gray-200 rounded-2xl px-5 py-4
-                                  focus:ring-4 focus:ring-blue-100 focus:border-blue-500
-                                  transition">
+
+                    <input
+                        type="text"
+                        name="nom"
+                        value="{{ old('nom', $classe->nom) }}"
+                        required
+                        class="w-full border border-gray-200 rounded-2xl px-5 py-4 focus:outline-none focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition"
+                    >
                 </div>
 
-                <!-- NIVEAU -->
-                <div x-data="{ open: false, selected: '{{ old('niveau', $classe->niveau) }}' }"
-                     class="relative z-20">
-
+                {{-- Niveau --}}
+                <div>
                     <label class="block text-sm font-medium text-gray-700 mb-2">
                         Niveau *
                     </label>
 
-                    <button type="button"
-                            @click="open = !open"
-                            class="w-full bg-white border border-gray-200 rounded-2xl px-5 py-4
-                                   flex justify-between items-center
-                                   hover:border-blue-400
-                                   focus:ring-4 focus:ring-blue-100 transition">
-
-                        <span x-text="selected || 'Sélectionner le niveau'"></span>
-
-                        <i class="fas fa-chevron-down text-gray-400"
-                           :class="open ? 'rotate-180 text-blue-500' : ''"></i>
-
-                    </button>
-
-                    <div x-show="open"
-                         @click="open = false"
-                         class="fixed inset-0 bg-black/10 z-40"></div>
-
-                    <div x-show="open"
-                         x-transition
-                         class="fixed z-50 w-[320px] bg-white border border-gray-100 rounded-2xl shadow-2xl">
-
-                        <div class="max-h-52 overflow-y-auto">
-                            @foreach(['BTS 1','BTS 2','Licence 1','Licence 2','Licence 3','Master 1','Master 2','Doctorat','Autre'] as $niveau)
-                                <div @click="selected='{{ $niveau }}'; open=false"
-                                     class="px-5 py-3 hover:bg-blue-50 cursor-pointer transition">
-                                    {{ $niveau }}
-                                </div>
-                            @endforeach
-                        </div>
-                    </div>
-
-                    <input type="hidden" name="niveau" :value="selected">
+                    <input
+                        type="text"
+                        name="niveau"
+                        value="{{ old('niveau', $classe->niveau) }}"
+                        required
+                        class="w-full border border-gray-200 rounded-2xl px-5 py-4 focus:outline-none focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition"
+                    >
                 </div>
 
-                <!-- FILIÈRE -->
-                <div x-data="{ open: false, selected: '{{ $classe->filiere->nom ?? '' }}', id: '{{ $classe->filiere_id }}' }"
-                     class="relative z-10 md:col-span-2">
-
+                {{-- Filière --}}
+                <div class="md:col-span-2">
                     <label class="block text-sm font-medium text-gray-700 mb-2">
                         Filière *
                     </label>
 
-                    <button type="button"
-                            @click="open = !open"
-                            class="w-full bg-white border border-gray-200 rounded-2xl px-5 py-4
-                                   flex justify-between items-center
-                                   hover:border-blue-400
-                                   focus:ring-4 focus:ring-blue-100 transition">
+                    <select
+                        name="filiere_id"
+                        required
+                        class="w-full border border-gray-200 rounded-2xl px-5 py-4 focus:outline-none focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition"
+                    >
+                        <option value="">Sélectionner une filière</option>
 
-                        <span x-text="selected || 'Sélectionner une filière'"></span>
-
-                        <i class="fas fa-chevron-down text-gray-400"
-                           :class="open ? 'rotate-180 text-blue-500' : ''"></i>
-
-                    </button>
-
-                    <div x-show="open"
-                         @click="open = false"
-                         class="fixed inset-0 z-40"></div>
-
-                    <div x-show="open"
-                         x-transition
-                         class="absolute top-full left-0 w-full mt-2 z-50">
-
-                        <div class="bg-white border border-gray-100 rounded-2xl shadow-xl overflow-hidden">
-
-                            <div class="max-h-52 overflow-y-auto">
-                                @foreach($filieres as $filiere)
-                                    <div @click="selected='{{ $filiere->nom }}'; id='{{ $filiere->id }}'; open=false"
-                                         class="px-5 py-3 flex justify-between items-center hover:bg-blue-50 cursor-pointer transition">
-                                        <span class="font-medium text-gray-700">{{ $filiere->nom }}</span>
-                                    </div>
-                                @endforeach
-                            </div>
-                        </div>
-                    </div>
-
-                    <input type="hidden" name="filiere_id" :value="id">
+                        @foreach($filieres as $filiere)
+                            <option
+                                value="{{ $filiere->id }}"
+                                {{ old('filiere_id', $classe->filiere_id) == $filiere->id ? 'selected' : '' }}
+                            >
+                                {{ $filiere->nom }}
+                            </option>
+                        @endforeach
+                    </select>
                 </div>
 
             </div>
 
-            <!-- ACTIONS -->
-            <div class="mt-10 flex gap-4">
-                <button type="submit"
-                        class="bg-blue-600 hover:bg-blue-700 text-white px-8 py-4 rounded-2xl
-                               font-medium transition flex-1">
+            <div class="mt-10 flex flex-col sm:flex-row gap-4">
+
+                <button
+                    type="submit"
+                    class="flex-1 bg-blue-600 hover:bg-blue-700 text-white py-4 rounded-2xl font-semibold transition"
+                >
                     Enregistrer les modifications
                 </button>
 
-                <a href="{{ route('admin.classes.index') }}"
-                   class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-8 py-4 rounded-2xl
-                          font-medium transition flex-1 text-center">
+                <a
+                    href="{{ route('admin.classes.index') }}"
+                    class="flex-1 text-center border border-gray-300 hover:bg-gray-50 py-4 rounded-2xl font-semibold transition"
+                >
                     Annuler
                 </a>
+
             </div>
 
         </form>
 
     </div>
-</div>
 
-<script src="https://unpkg.com/alpinejs" defer></script>
+</div>
 
 @endsection

@@ -93,6 +93,11 @@ Route::prefix('professeur')->middleware(['auth', 'professeur'])->group(function 
          ->name('professeur.notes.show-by-classe');
     Route::delete('/notes/{note}', [App\Http\Controllers\Admin\NoteController::class, 'destroyForProf'])
          ->name('professeur.notes.destroy');
+    Route::get('/notes/{note}/edit', [App\Http\Controllers\Admin\NoteController::class, 'editForProf'])
+         ->name('professeur.notes.edit');
+
+    Route::put('/notes/{note}', [App\Http\Controllers\Admin\NoteController::class, 'updateForProf'])
+         ->name('professeur.notes.update');
 });
 
 // ====================== ÉTUDIANT ======================

@@ -152,7 +152,7 @@
                                         <div class="flex items-center justify-center gap-2">
 
                                             {{-- MODIFIER --}}
-                                            <a href=""
+                                            <a href="{{ route('professeur.notes.edit', $note) }}"
                                                class="w-10 h-10 rounded-xl bg-blue-50 hover:bg-blue-100
                                                       text-blue-600 flex items-center justify-center
                                                       transition duration-200">
@@ -311,7 +311,7 @@
                                     <div class="flex items-center justify-center gap-2">
 
                                         {{-- MODIFIER --}}
-                                        <a href=""
+                                        <a href="{{ route('professeur.notes.edit', $note) }}"
                                            class="w-10 h-10 rounded-xl bg-blue-50 hover:bg-blue-100
                                                   text-blue-600 flex items-center justify-center
                                                   transition duration-200">

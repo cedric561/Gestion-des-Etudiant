@@ -30,7 +30,7 @@
 
         <div class="flex flex-col sm:flex-row gap-3">
 
-            {{-- Retour --}}
+           
             <a href="{{ route('admin.etudiants.classes-by-annee', $classe->annee_academique_id) }}"
                class="h-11 px-4 border border-gray-200 rounded-xl
                       flex items-center justify-center gap-2

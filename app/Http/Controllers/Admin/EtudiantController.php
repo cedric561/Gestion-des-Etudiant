@@ -226,4 +226,46 @@ public function dashboard()
 
     return view('etudiant.matieres.index', compact('matieres'));
 }
+
+
+
+public function edit(Etudiant $etudiant)
+{
+    $classes = Classe::with('filiere')->get();
+    $filieres = Filiere::all();
+    $anneeActive = AnneeAcademique::where('active', true)->first();
+
+    return view('admin.etudiants.edit', compact('etudiant', 'classes', 'filieres', 'anneeActive'));
+}
+
+public function update(Request $request, Etudiant $etudiant)
+{
+    $request->validate([
+        'name'         => 'required|string|max:255',
+        'email'        => 'required|email|unique:users,email,' . $etudiant->user_id,
+        'classe_id'    => 'required|exists:classes,id',
+        'password'     => 'nullable|string|min:6',
+    ]);
+
+    // Mise à jour de l'utilisateur
+    $etudiant->user->update([
+        'name'  => $request->name,
+        'email' => $request->email,
+    ]);
+
+    // Mise à jour du profil étudiant
+    $etudiant->update([
+        'classe_id' => $request->classe_id,
+    ]);
+
+    // Mise à jour du mot de passe si fourni
+    if ($request->filled('password')) {
+        $etudiant->user->update([
+            'password' => Hash::make($request->password),
+        ]);
+    }
+
+    return redirect()->route('admin.etudiants.index')
+                     ->with('success', 'Étudiant mis à jour avec succès.');
+}
 }
