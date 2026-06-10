@@ -16,19 +16,24 @@
             <p class="text-sm text-gray-500 mt-1">
                 Gérez les salles de classe et leurs capacités
             </p>
-        </div>
 
+        </div>
+        <a style="margin-right:-500px;" href="{{ route('admin.salles.importForm') }}"
+                    class="bg-green-600 hover:bg-green-700 text-white px-2 py-2 rounded-xl flex items-center gap-4">
+                    <i class="fas fa-file-import"></i> Importer CSV
+                </a>
         {{-- ACTION --}}
         <a href="{{ route('admin.salles.create') }}"
-           class="h-11 px-5 bg-blue-600 hover:bg-blue-700
+           class="py-3 px-2 bg-blue-600 hover:bg-blue-700
                   text-white rounded-xl flex items-center
-                  justify-center gap-2 text-sm font-medium
+                  gap-4 text-sm font-medium
                   shadow-sm transition">
 
             <i class="fas fa-plus text-xs"></i>
             Nouvelle Salle
 
         </a>
+
 
     </div>
 
@@ -207,6 +212,9 @@
 
         </div>
 
+    </div>
+    <div class="mt-6">
+        {{ $salles->links() }}
     </div>
 
 </div>

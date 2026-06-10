@@ -3,6 +3,9 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Log;
+use Maatwebsite\Excel\Facades\Excel;
+use App\Imports\ClassesImport;
 use App\Models\Classe;
 use App\Models\Filiere;
 use App\Models\AnneeAcademique;
@@ -103,4 +106,30 @@ class ClasseController extends Controller
         ->route('admin.classes.index')
         ->with('success', 'Classe supprimée avec succès.');
 }
+
+
+// Affiche le formulaire d'import
+    public function importForm()
+    {
+        return view('admin.classes.import');
+    }
+
+    // Traite le fichier importé
+    public function import(Request $request)
+    {
+
+        $request->validate([
+            'file' => 'required|mimes:csv,txt,xlsx,xls|max:10240',
+        ]);
+
+        Log::info("Fichier reçu : " . $request->file('file')->getClientOriginalName());
+
+
+        Excel::import(new ClassesImport, $request->file('file'));
+
+
+        return back()->with('success', 'Importation des classes terminée avec succès !');
+    }
+
+
 }

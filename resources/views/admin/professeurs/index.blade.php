@@ -20,71 +20,83 @@
 
         <div class="flex flex-col sm:flex-row gap-3 w-full lg:w-auto">
 
-            {{-- Select --}}
-            <div class="relative w-full sm:w-72"
-                 x-data="{ open: false }">
+            {{-- Select spécialité --}}
+<div class="relative w-full sm:w-80" x-data="{ open: false }">
 
-                <button type="button"
-                        @click="open = !open"
-                        class="w-full h-11 px-4 bg-white border border-gray-200 rounded-xl
-                               flex items-center justify-between text-sm
-                               hover:border-blue-400 focus:ring-4 focus:ring-blue-100
-                               transition">
+    {{-- Bouton principal --}}
+    <button
+        type="button"
+        @click="open = !open"
+        class="w-full h-14 px-6 bg-white border-4 border-blue-100 rounded-2xl
+               flex items-center justify-between
+               text-gray-700 font-medium shadow-sm
+               hover:border-blue-200 transition">
 
-                    <span class="truncate text-gray-700 font-medium">
-                        {{ request('specialite') ?? 'Toutes les spécialités' }}
+        <span class="truncate">
+            {{ request('specialite') ?? 'Toutes les spécialités' }}
+        </span>
+
+        <i class="fas fa-chevron-up text-blue-500 transition duration-200"
+           :class="open ? '' : 'rotate-180'"></i>
+
+    </button>
+
+    {{-- Overlay --}}
+    <div
+        x-show="open"
+        x-transition.opacity
+        class="fixed inset-0 z-40"
+        @click="open = false">
+    </div>
+
+    {{-- Menu déroulant --}}
+    <div
+        x-show="open"
+        x-transition
+        class="absolute z-50 mt-3 w-full bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden">
+
+        {{-- Toutes les spécialités --}}
+        <a href="{{ route('admin.professeurs.index') }}"
+           class="flex items-center gap-3 px-5 py-4 border-b border-gray-100
+                  text-gray-700 hover:bg-blue-50 transition">
+
+            <i class="fas fa-layer-group text-gray-600"></i>
+
+            <span>Toutes les spécialités</span>
+        </a>
+
+        {{-- Liste scrollable --}}
+        <div class="max-h-72 overflow-y-auto">
+
+            @foreach($specialites as $specialite)
+
+                <a href="{{ route('admin.professeurs.index', ['specialite' => $specialite]) }}"
+                   class="flex items-center gap-3 px-5 py-4 transition
+                          {{ request('specialite') == $specialite
+                              ? 'bg-blue-50 text-blue-600 font-semibold'
+                              : 'text-gray-700 hover:bg-gray-50' }}">
+
+                    <span class="w-3 h-3 rounded-full bg-blue-500 flex-shrink-0"></span>
+
+                    <span class="leading-6">
+                        {{ $specialite }}
                     </span>
 
-                    <i class="fas fa-chevron-down text-xs text-gray-400 transition duration-200"
-                       :class="open ? 'rotate-180 text-blue-500' : ''"></i>
+                </a>
 
-                </button>
+            @endforeach
 
-                {{-- Overlay --}}
-                <div x-show="open"
-                     x-transition.opacity
-                     class="fixed inset-0 z-40"
-                     @click="open = false">
-                </div>
+        </div>
 
-                {{-- Dropdown --}}
-                <div x-show="open"
-                     x-transition
-                     class="absolute z-50 mt-2 w-full bg-white border border-gray-100
-                            rounded-xl shadow-lg overflow-hidden">
+    </div>
 
-                    <a href="{{ route('admin.professeurs.index') }}"
-                       class="flex items-center gap-3 px-4 py-3 text-sm
-                              text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition">
-
-                        <i class="fas fa-layer-group text-xs"></i>
-                        Toutes les spécialités
-                    </a>
-
-                    @foreach($specialites as $specialite)
-
-                        <a href="{{ route('admin.professeurs.index', ['specialite' => $specialite]) }}"
-                           class="flex items-center justify-between px-4 py-3 text-sm transition
-                                  {{ request('specialite') == $specialite
-                                      ? 'bg-blue-50 text-blue-600 font-semibold'
-                                      : 'text-gray-700 hover:bg-gray-50' }}">
-
-                            <div class="flex items-center gap-2">
-                                <span class="w-2 h-2 rounded-full bg-blue-500"></span>
-                                {{ $specialite }}
-                            </div>
-
-                            @if(request('specialite') == $specialite)
-                                <i class="fas fa-check text-xs"></i>
-                            @endif
-
-                        </a>
-
-                    @endforeach
-
-                </div>
-
-            </div>
+</div>
+            <div >
+            <a href="{{ route('admin.professeurs.importForm') }}"
+                class="bg-green-600 hover:bg-green-700 text-white px-2 py-3 rounded-xl flex items-center gap-4">
+                <i class="fas fa-file-import"></i> Importer CSV
+            </a>
+          </div>
 
             {{-- Button --}}
             <a href="{{ route('admin.professeurs.create') }}"

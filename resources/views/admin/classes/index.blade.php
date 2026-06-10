@@ -23,7 +23,9 @@
 
                 </span>
             </p>
+
         </div>
+
 
         <div class="flex flex-col sm:flex-row gap-3 w-full lg:w-auto">
 
@@ -110,6 +112,10 @@
                 </div>
 
             </div>
+            <a  href="{{ route('admin.classes.importForm') }}"
+                    class="bg-green-600 hover:bg-green-700 text-white px-2 py-2 rounded-xl flex items-center gap-4">
+                    <i class="fas fa-file-import"></i> Importer CSV
+                </a>
 
             {{-- BUTTON --}}
             <a href="{{ route('admin.classes.create') }}"
@@ -294,7 +300,10 @@
 
     @endif
 
+
 </div>
+
+
 
 <script src="https://unpkg.com/alpinejs" defer></script>
 

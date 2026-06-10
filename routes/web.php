@@ -18,6 +18,42 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->group(function () {
 
     Route::get('/dashboard', [App\Http\Controllers\Admin\DashboardController::class, 'index'])
          ->name('admin.dashboard');
+          // Import des étudiants
+Route::get('/etudiants/import', [App\Http\Controllers\Admin\EtudiantController::class, 'importForm'])
+     ->name('admin.etudiants.import.form');
+
+Route::post('/etudiants/import', [App\Http\Controllers\Admin\EtudiantController::class, 'import'])
+     ->name('admin.etudiants.import');
+
+
+// Afficher le formulaire d'import
+Route::get('/admin/professeurs/import', [App\Http\Controllers\Admin\ProfesseurController::class, 'importForm'])
+     ->name('admin.professeurs.importForm');
+
+// Traiter le fichier importé
+Route::post('/admin/professeurs/import', [App\Http\Controllers\Admin\ProfesseurController::class, 'import'])
+     ->name('admin.professeurs.import');
+
+
+// Afficher le formulaire d'import des salles
+Route::get('/admin/salles/import', [App\Http\Controllers\Admin\SalleController::class, 'importForm'])
+     ->name('admin.salles.importForm');
+
+// Traiter le fichier importé
+Route::post('/admin/salles/import', [App\Http\Controllers\Admin\SalleController::class, 'import'])
+     ->name('admin.salles.import');
+
+
+// Afficher le formulaire d'import des classes
+Route::get('/admin/classes/import', [App\Http\Controllers\Admin\ClasseController::class, 'importForm'])
+     ->name('admin.classes.importForm');
+
+// Traiter le fichier importé
+Route::post('/admin/classes/import', [App\Http\Controllers\Admin\ClasseController::class, 'import'])
+     ->name('admin.classes.import');
+
+
+
 
     // Années académiques
     Route::get('/annees', [App\Http\Controllers\Admin\AnneeAcademiqueController::class, 'index'])
@@ -33,8 +69,7 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->group(function () {
     Route::resource('professeurs', App\Http\Controllers\Admin\ProfesseurController::class)->names('admin.professeurs');
     Route::resource('matieres', App\Http\Controllers\Admin\MatiereController::class)->names('admin.matieres');
     Route::resource('salles', App\Http\Controllers\Admin\SalleController::class)->names('admin.salles');
-    Route::resource('cours', App\Http\Controllers\Admin\CoursController::class)->names('admin.cours');
-    Route::resource('emplois', App\Http\Controllers\Admin\EmploiDuTempsController::class)->names('admin.emplois');
+    Route::resource('cours', App\Http\Controllers\Admin\CoursController::class)->names('admin.cours')->parameters(['cours' => 'cour']);
     Route::resource('admins', App\Http\Controllers\Admin\AdminController::class)->names('admin.admins')->only(['index', 'create', 'store', 'destroy']);
 
     // ====================== ÉTUDIANTS (Années → Classes → Étudiants) ======================
@@ -63,10 +98,15 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->group(function () {
          ->name('admin.notes.show-by-classe');
 
     // ====================== EMPLOIS DU TEMPS ======================
+    Route::resource('emplois', App\Http\Controllers\Admin\EmploiDuTempsController::class)
+     ->names('admin.emplois');
+
     Route::get('/emplois', [App\Http\Controllers\Admin\EmploiDuTempsController::class, 'index'])
          ->name('admin.emplois.index');
     Route::get('/emplois/classe/{classe}', [App\Http\Controllers\Admin\EmploiDuTempsController::class, 'showByClasse'])
          ->name('admin.emplois.by-classe');
+
+
 });
 
 // ====================== PROFESSEUR ======================
@@ -108,8 +148,6 @@ Route::prefix('etudiant')->middleware(['auth', 'etudiant'])->group(function () {
          ->name('etudiant.notes.index');
     Route::get('/emploi-du-temps', [App\Http\Controllers\Admin\EtudiantController::class, 'emploiDuTemps'])
          ->name('etudiant.emploi.index');
-    Route::get('/mes-matieres', [App\Http\Controllers\Admin\EtudiantController::class, 'mesMatieres'])
-         ->name('etudiant.matieres.index');
-    Route::get('/mes-informations', [App\Http\Controllers\Admin\EtudiantController::class, 'mesInformations'])
-         ->name('etudiant.informations');
+
+
 });

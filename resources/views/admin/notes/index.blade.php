@@ -13,9 +13,11 @@
             Gestion des Notes
         </h1>
 
+
         <p class="text-sm text-gray-500 mt-1">
             Sélectionnez une classe pour gérer les notes par semestre
         </p>
+        
 
     </div>
 

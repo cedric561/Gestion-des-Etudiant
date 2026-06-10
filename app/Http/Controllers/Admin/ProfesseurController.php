@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use Maatwebsite\Excel\Facades\Excel;
+use App\Imports\ProfesseursImport;
 use App\Models\Professeur;
 use App\Models\User;
 use App\Models\Etudiant;
@@ -247,5 +249,23 @@ public function emploiDuTemps()
                 ->get();
 
     return view('professeur.emploi.index', compact('emplois'));
+}
+
+
+public function importForm()
+    {
+        return view('admin.professeurs.import');
+    }
+
+public function import(Request $request)
+{
+    $request->validate([
+        'file' => 'required|mimes:csv,txt,xlsx,xls|max:10240',
+    ]);
+
+    Excel::import(new ProfesseursImport, $request->file('file'));
+
+    return redirect()->route('admin.professeurs.index')
+                     ->with('success', 'Importation des professeurs terminée avec succès !');
 }
 }

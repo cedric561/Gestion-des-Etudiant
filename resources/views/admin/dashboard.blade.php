@@ -157,8 +157,8 @@
                                 </p>
                             </div>
 
-                            <span class="text-xs px-2 py-1 rounded-full
-                                         bg-gray-100 text-gray-600">
+                            <span style="font-weight: bold;" class="text-xs px-2 py-1 rounded-full
+                                         bg-gray-100 text-blue-600 ">
 
                                 {{ $etudiant->classe->nom ?? '—' }}
 

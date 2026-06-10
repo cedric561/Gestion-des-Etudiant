@@ -12,6 +12,7 @@
             <h1 class="text-2xl font-bold text-gray-800">
                 Étudiants de {{ $classe->nom }}
             </h1>
+           
 
             <div class="flex flex-wrap items-center gap-2 mt-2 text-sm text-gray-500">
 
@@ -30,7 +31,7 @@
 
         <div class="flex flex-col sm:flex-row gap-3">
 
-           
+
             <a href="{{ route('admin.etudiants.classes-by-annee', $classe->annee_academique_id) }}"
                class="h-11 px-4 border border-gray-200 rounded-xl
                       flex items-center justify-center gap-2

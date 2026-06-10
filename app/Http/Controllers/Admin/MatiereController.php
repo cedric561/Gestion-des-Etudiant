@@ -32,6 +32,10 @@ class MatiereController extends Controller
                          ->with('success', 'Matière créée avec succès.');
     }
 
+public function edit(Matiere $matiere)
+{
+    return view('admin.matieres.edit', compact('matiere'));
+}
 
 
     public function update(Request $request, Matiere $matiere)

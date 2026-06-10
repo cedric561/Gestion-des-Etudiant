@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use Maatwebsite\Excel\Facades\Excel;
+use App\Imports\EtudiantsImport;
 use App\Models\Etudiant;
 use App\Models\User;
 use App\Models\Classe;
@@ -220,12 +222,6 @@ public function dashboard()
     }
 
 
-    public function mesMatieres()
-{
-    $matieres = Matiere::all(); // ou la requête que tu utilises
-
-    return view('etudiant.matieres.index', compact('matieres'));
-}
 
 
 
@@ -267,5 +263,33 @@ public function update(Request $request, Etudiant $etudiant)
 
     return redirect()->route('admin.etudiants.index')
                      ->with('success', 'Étudiant mis à jour avec succès.');
+}
+
+
+
+
+
+
+/**
+ * Afficher le formulaire d'import
+ */
+public function importForm()
+{
+    $classes = Classe::with('filiere')->get();
+    $filieres = Filiere::all();
+
+    return view('admin.etudiants.import', compact('classes', 'filieres'));
+}
+
+public function import(Request $request)
+{
+    $request->validate([
+        'file' => 'required|mimes:csv,txt,xlsx,xls|max:10240',
+    ]);
+
+    Excel::import(new EtudiantsImport, $request->file('file'));
+
+    return redirect()->route('admin.etudiants.index')
+                     ->with('success', 'Importation terminée avec succès !');
 }
 }

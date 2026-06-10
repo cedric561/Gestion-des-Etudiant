@@ -13,6 +13,7 @@
         <a href="{{ route('admin.etudiants.create') }}" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-2xl flex items-center gap-2">
             <i class="fas fa-plus"></i> Nouvel Étudiant
         </a>
+        
     </div>
 
     <div class="bg-white rounded-3xl shadow overflow-hidden">

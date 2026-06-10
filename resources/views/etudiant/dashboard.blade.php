@@ -8,7 +8,7 @@
     <!-- HEADER -->
     <div class="mb-10">
         <h1 class="text-4xl md:text-5xl font-bold text-gray-900">
-            Bonjour, <span class="text-[#243f73]">{{ auth()->user()->name }}</span> 👋
+            Bonjour, <span class="text-[#243f73]">{{ auth()->user()->name }}</span>
         </h1>
         <p class="text-gray-500 mt-2 text-lg">
             Voici un aperçu clair de ton activité académique

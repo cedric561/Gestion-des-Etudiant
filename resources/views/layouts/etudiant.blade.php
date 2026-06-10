@@ -44,11 +44,7 @@
                     'icon' => 'fas fa-calendar-alt',
                     'label' => 'Emploi du Temps'
                 ],
-                [
-                    'route' => 'etudiant.matieres.index',
-                    'icon' => 'fas fa-calendar-alt',
-                    'label' => 'Matière'
-                ],
+                
             ];
         @endphp
 

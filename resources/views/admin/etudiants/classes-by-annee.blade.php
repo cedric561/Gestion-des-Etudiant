@@ -18,6 +18,7 @@
                 Sélectionnez une classe ou ajoutez un étudiant
             </p>
         </div>
+          
 
         <a href="{{ route('admin.etudiants.create') }}"
            class="inline-flex items-center gap-2
