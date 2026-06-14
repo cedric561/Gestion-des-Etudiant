@@ -168,14 +168,11 @@ class ProfesseurController extends Controller
             ->where('annee_academique_id', $anneeActive?->id)
             ->get();
 
-        $emplois = EmploiDuTemps::with(['cours.matiere', 'cours.classe'])
-            ->whereHas('cours', function ($q) use ($professeur, $anneeActive) {
-                $q->where('professeur_id', $professeur->id)
-                  ->where('annee_academique_id', $anneeActive?->id);
-            })
-            ->orderByRaw("FIELD(jour, 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi')")
-            ->orderBy('heure_debut')
-            ->get();
+        $anneeActive = AnneeAcademique::where('active', true)->first();
+
+$emplois = EmploiDuTemps::with(['creneaux.matiere'])
+    ->where('annee_academique_id', $anneeActive?->id)
+    ->get();
 
         $totalEtudiants = Etudiant::whereIn('classe_id', function($query) use ($professeur, $anneeActive) {
             $query->select('classe_id')
@@ -222,8 +219,6 @@ class ProfesseurController extends Controller
 
         return view('professeur.cours.index', compact('cours'));
     }
-
-
 public function emploiDuTemps()
 {
     $professeur = auth()->user()->professeur;
@@ -232,25 +227,22 @@ public function emploiDuTemps()
         abort(403);
     }
 
-    $anneeActive = AnneeAcademique::where('active', true)->first();
+    $anneeActive = \App\Models\AnneeAcademique::where('active', true)->first();
 
-    // Utilisation de la relation comme dans le dashboard
-    $emplois = EmploiDuTemps::with([
-                    'cours.matiere',
-                    'cours.classe.filiere',
-                    'cours.salle'
-                ])
-                ->whereHas('cours', function ($query) use ($professeur, $anneeActive) {
-                    $query->where('professeur_id', $professeur->id)
-                          ->where('annee_academique_id', $anneeActive?->id);
-                })
-                ->orderByRaw("FIELD(jour, 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi')")
-                ->orderBy('heure_debut')
-                ->get();
+    $creneaux = \App\Models\Creneau::with(['matiere', 'emploiDuTemps.classe'])
+        ->where('professeur_id', $professeur->id)
+        ->whereHas('emploiDuTemps', function ($query) use ($anneeActive) {
+            $query->where('annee_academique_id', $anneeActive?->id)
+                  ->where('is_active', true);
+        })
+        ->orderByRaw("FIELD(jour, 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi')")
+        ->orderBy('heure_debut')
+        ->get();
+
+    $emplois = $creneaux;
 
     return view('professeur.emploi.index', compact('emplois'));
 }
-
 
 public function importForm()
     {

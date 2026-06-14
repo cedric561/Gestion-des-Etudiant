@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 class Etudiant extends Model
 {
      use HasFactory;
-    
+
     protected $fillable = [
         'user_id',
         'classe_id',
@@ -46,4 +46,10 @@ class Etudiant extends Model
     {
         return $this->hasMany(Note::class);
     }
+
+    public function professeur()
+{
+    return $this->belongsTo(Professeur::class);
+}
+
 }

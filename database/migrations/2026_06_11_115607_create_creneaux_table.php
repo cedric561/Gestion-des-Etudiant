@@ -6,14 +6,12 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
-    public function up(): void
+    public function up()
     {
-        Schema::create('emplois_du_temps', function (Blueprint $table) {
+        Schema::create('creneaux', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('cours_id')->constrained()->onDelete('cascade');
+            $table->foreignId('emploi_du_temps_id')->constrained('emplois_du_temps')->onDelete('cascade');
+            $table->foreignId('matiere_id')->constrained()->onDelete('cascade');
             $table->string('jour');
             $table->time('heure_debut');
             $table->time('heure_fin');
@@ -21,11 +19,8 @@ return new class extends Migration
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
-    public function down(): void
+    public function down()
     {
-        Schema::dropIfExists('emplois_du_temps');
+        Schema::dropIfExists('creneaux');
     }
 };

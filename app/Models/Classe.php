@@ -31,6 +31,20 @@ class Classe extends Model
     {
         return $this->hasMany(Cours::class);
     }
+    // Emplois du temps de cette classe
+public function emploisDuTemps()
+{
+    return $this->hasMany(EmploiDuTemps::class);
+}
 
-    
+// L'emploi du temps actuellement actif
+public function emploiActif()
+{
+    return $this->hasOne(EmploiDuTemps::class)
+                ->where('is_active', true);
+}
+
+
+
+
 }

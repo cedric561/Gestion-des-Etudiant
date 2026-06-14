@@ -169,43 +169,26 @@
 
                 <div class="space-y-3">
 
-                    @foreach($emplois->take(6) as $emp)
+                    @foreach($emplois as $emp)
+    <div class="bg-white rounded-3xl p-6 shadow-sm">
+        <h3 class="font-semibold">{{ $emp->titre ?? 'Emploi du Temps' }}</h3>
+        <p class="text-sm text-gray-500">{{ $emp->classe->nom ?? '—' }}</p>
 
-                        <div class="flex items-center justify-between p-3 rounded-xl bg-gray-50 hover:bg-gray-100 transition">
-
-                            <div class="flex items-center gap-3">
-
-                                <div class="w-10 h-10 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center text-xs font-bold">
-                                    {{ substr($emp->jour, 0, 2) }}
-                                </div>
-
-                                <div>
-                                    <p class="text-sm font-medium text-gray-800">
-                                        {{ $emp->jour }}
-                                    </p>
-
-                                    <p class="text-xs text-gray-500">
-                                        {{ $emp->heure_debut }} - {{ $emp->heure_fin }}
-                                    </p>
-                                </div>
-
-                            </div>
-
-                            <div class="text-right">
-
-                                <p class="text-sm font-medium text-gray-800">
-                                    {{ $emp->cours->matiere->nom }}
-                                </p>
-
-                                <p class="text-xs text-gray-500">
-                                    {{ $emp->cours->classe->nom }}
-                                </p>
-
-                            </div>
-
-                        </div>
-
-                    @endforeach
+        <div class="mt-4 space-y-3">
+            @foreach($emp->creneaux as $creneau)
+                <div class="flex justify-between items-center border-l-4 border-blue-500 pl-4">
+                    <div>
+                        <p class="font-medium">{{ $creneau->jour }}</p>
+                        <p class="text-sm text-gray-600">{{ $creneau->heure_debut }} - {{ $creneau->heure_fin }}</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="font-medium">{{ $creneau->matiere->nom ?? 'Matière inconnue' }}</p>
+                    </div>
+                </div>
+            @endforeach
+        </div>
+    </div>
+@endforeach
 
                 </div>
 

@@ -1,24 +1,43 @@
 <?php
 
 namespace App\Models;
-use App\Models\Traits\AcademicYearScope;
-use Illuminate\Database\Eloquent\Model;
 
+use Illuminate\Database\Eloquent\Model;
 
 class EmploiDuTemps extends Model
 {
-
     protected $table = 'emplois_du_temps';
 
     protected $fillable = [
-        'cours_id',
-        'jour',
-        'heure_debut',
-        'heure_fin'
+        'classe_id',
+        'titre',
+        'description',
+        'is_active',
+        'annee_academique_id',
     ];
 
-    public function cours()
+    protected $casts = [
+        'is_active' => 'boolean',
+    ];
+
+    public function classe()
     {
-        return $this->belongsTo(Cours::class);
+        return $this->belongsTo(Classe::class);
     }
+
+    public function anneeAcademique()
+    {
+        return $this->belongsTo(AnneeAcademique::class);
+    }
+
+    public function creneaux()
+    {
+        return $this->hasMany(Creneau::class);
+    }
+
+    public function cours()
+{
+    return $this->hasOne(Cours::class, 'id', 'cours_id'); // si tu as encore un lien cours_id
+}
+
 }

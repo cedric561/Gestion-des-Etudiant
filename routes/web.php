@@ -55,6 +55,45 @@ Route::post('/admin/classes/import', [App\Http\Controllers\Admin\ClasseControlle
 
 
 
+
+
+// ====================== EMPLOIS DU TEMPS ======================
+Route::prefix('admin/emplois')->name('admin.emplois.')->group(function () {
+
+    Route::get('/', [App\Http\Controllers\Admin\EmploiDuTempsController::class, 'index'])
+         ->name('index');                    // Liste des classes
+
+    // Création de couverture
+    Route::get('/couverture/create', [App\Http\Controllers\Admin\EmploiDuTempsController::class, 'couvertureCreate'])
+         ->name('couverture.create');
+
+    Route::post('/couverture', [App\Http\Controllers\Admin\EmploiDuTempsController::class, 'couvertureStore'])
+         ->name('couverture.store');
+
+    // Création de créneau
+    Route::get('/create', [App\Http\Controllers\Admin\EmploiDuTempsController::class, 'create'])
+         ->name('create');
+
+    Route::post('/', [App\Http\Controllers\Admin\EmploiDuTempsController::class, 'store'])
+         ->name('store');
+
+    // Couverture d'une classe (liste des versions)
+    Route::get('/classe/{classe}', [App\Http\Controllers\Admin\EmploiDuTempsController::class, 'showByClasse'])
+         ->name('show-by-classe');
+
+    // Affichage détaillé du timetable
+    Route::get('/timetable/{emploi}', [App\Http\Controllers\Admin\EmploiDuTempsController::class, 'timetable'])
+         ->name('timetable');
+
+    // Activation & Suppression
+    Route::post('/{emploi}/activate', [App\Http\Controllers\Admin\EmploiDuTempsController::class, 'activate'])
+         ->name('activate');
+
+    Route::delete('/{emploi}', [App\Http\Controllers\Admin\EmploiDuTempsController::class, 'destroy'])
+         ->name('destroy');
+});
+
+
     // Années académiques
     Route::get('/annees', [App\Http\Controllers\Admin\AnneeAcademiqueController::class, 'index'])
          ->name('admin.annees.index');
