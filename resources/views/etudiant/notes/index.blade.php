@@ -1,149 +1,72 @@
 @extends('layouts.etudiant')
 
-@section('title', 'Mes Notes - MonEcole')
+@section('title', 'Mes Notes')
 
 @section('etudiant-content')
 
 <div class="max-w-7xl mx-auto px-4 py-8">
 
-    <!-- HEADER -->
-    <div class="mb-8">
-
-        <div class="flex items-center gap-3 mb-2">
-
-            <div class="w-12 h-12 rounded-2xl bg-blue-50 flex items-center justify-center">
-                <i class="bi bi-journal-text text-[#243f73] text-2xl"></i>
-            </div>
-
-            <div>
-                <h1 class="text-3xl font-bold text-gray-900">
-                    Mes Notes
-                </h1>
-
-                <p class="text-gray-500 mt-1">
-                    Historique de toutes tes évaluations
-                </p>
-            </div>
-
-        </div>
-
+    <div class="mb-10">
+        <h1 class="text-3xl font-bold text-slate-900">Mes Notes</h1>
+        <p class="text-slate-600 mt-2">Toutes mes évaluations par semestre</p>
     </div>
 
-    @if($notes->count() > 0)
-
-        <!-- TABLE CARD -->
-        <div class="bg-white rounded-3xl border border-gray-100 shadow-sm overflow-hidden">
-
-            <div class="overflow-x-auto">
-
-                <table class="w-full">
-
-                    <!-- HEADER -->
-                    <thead class="bg-gray-50 border-b border-gray-100">
-
-                        <tr class="text-xs font-semibold text-gray-500 uppercase tracking-wider">
-
-                            <th class="px-6 py-4 text-left">Matière</th>
-                            <th class="px-6 py-4 text-left">Type</th>
-                            <th class="px-6 py-4 text-center">Note</th>
-                            <th class="px-6 py-4 text-left">Performance</th>
-                            <th class="px-6 py-4 text-left">Date</th>
-
-                        </tr>
-
-                    </thead>
-
-                    <!-- BODY -->
-                    <tbody class="divide-y divide-gray-100">
-
-                        @foreach($notes as $note)
-
-                            <tr class="hover:bg-blue-50/30 transition">
-
-                                <!-- MATIERE -->
-                                <td class="px-6 py-5 font-semibold text-gray-800">
-                                    {{ $note->cours->matiere->nom ?? 'Matière supprimée' }}
-                                </td>
-
-                                <!-- TYPE -->
-                                <td class="px-6 py-5 text-gray-600">
-                                    <span class="px-3 py-1 text-xs rounded-xl bg-gray-100 text-gray-700 font-medium">
-                                        {{ $note->type ?? '—' }}
-                                    </span>
-                                </td>
-
-                                <!-- NOTE -->
-                                <td class="px-6 py-5 text-center">
-                                    <span class="text-xl font-bold
-                                        {{ $note->note >= 10 ? 'text-green-600' : 'text-red-500' }}">
-
-                                        {{ $note->note }}
-
-                                    </span>
-                                    <span class="text-gray-400">/20</span>
-                                </td>
-
-                                <!-- BAR PERFORMANCE -->
-                                <td class="px-6 py-5">
-
-                                    <div class="w-full bg-gray-100 rounded-full h-2 overflow-hidden">
-
-                                        <div class="h-full rounded-full
-                                            {{ $note->note >= 10 ? 'bg-green-500' : 'bg-red-500' }}"
-                                            style="width: {{ ($note->note / 20) * 100 }}%">
-                                        </div>
-
-                                    </div>
-
-                                </td>
-
-                                <!-- DATE -->
-                                <td class="px-6 py-5 text-gray-500 text-sm">
-                                    <div class="flex items-center gap-2">
-
-                                        <i class="bi bi-calendar-event text-gray-400"></i>
-
-                                        {{ $note->created_at->format('d/m/Y') }}
-
-                                    </div>
-                                </td>
-
-                            </tr>
-
-                        @endforeach
-
-                    </tbody>
-
-                </table>
-
-            </div>
-
+    @if($notes->isEmpty())
+        <div class="bg-white rounded-3xl shadow-sm p-20 text-center">
+            <i class="bi bi-journal-x text-6xl text-slate-300 mb-4"></i>
+            <p class="text-slate-500 text-lg">Aucune note disponible pour le moment.</p>
         </div>
-
-        <!-- PAGINATION -->
-        <div class="mt-6">
-            {{ $notes->links() }}
-        </div>
-
     @else
+        @foreach($notes as $semestre => $listeNotes)
+            <div class="mb-12">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-2xl font-semibold text-slate-900">{{ $semestre }}</h2>
+                    <span class="text-sm px-4 py-2 bg-slate-100 text-slate-600 rounded-2xl font-medium">
+                        {{ $listeNotes->count() }} évaluation(s)
+                    </span>
+                </div>
 
-        <!-- EMPTY STATE -->
-        <div class="bg-white rounded-3xl border border-dashed border-gray-300 p-16 text-center">
-
-            <div class="w-16 h-16 mx-auto bg-gray-50 rounded-2xl flex items-center justify-center mb-4">
-                <i class="bi bi-journal-x text-3xl text-gray-400"></i>
+                <div class="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden">
+                    <table class="w-full">
+                        <thead class="bg-slate-50">
+                            <tr>
+                                <th class="px-6 py-5 text-left font-semibold text-slate-700">Matière</th>
+                                <th class="px-6 py-5 text-left font-semibold text-slate-700">Évaluation</th>
+                                <th class="px-6 py-5 text-center font-semibold text-slate-700">Note /20</th>
+                                <th class="px-6 py-5 text-left font-semibold text-slate-700 w-80">Observation</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                            @foreach($listeNotes as $note)
+                            <tr class="hover:bg-slate-50 transition">
+                                <td class="px-6 py-5">
+                                    <span class="font-medium text-slate-900">
+                                        {{ $note->evaluation->cours->matiere->nom ?? 'Matière supprimée' }}
+                                    </span>
+                                </td>
+                                <td class="px-6 py-5 text-slate-600">
+                                    {{ $note->evaluation->titre }}
+                                </td>
+                                <td class="px-6 py-5 text-center">
+                                    <span class="inline-block px-5 py-2 rounded-2xl text-sm font-semibold
+                                        {{ $note->note >= 10 ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700' }}">
+                                        {{ number_format($note->note, 2) }}
+                                    </span>
+                                </td>
+                                <td class="px-6 py-5 text-slate-600 text-sm">
+                                    @if($note->commentaire)
+                                        <span class="italic text-slate-700">{{ $note->commentaire }}</span>
+                                    @else
+                                        <span class="text-slate-400">— Aucun commentaire</span>
+                                    @endif
+                                </td>
+                            </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
             </div>
-
-            <h3 class="text-lg font-semibold text-gray-700">
-                Aucune note enregistrée
-            </h3>
-
-            <p class="text-gray-500 mt-2">
-                Tes notes apparaîtront ici après les évaluations.
-            </p>
-
-        </div>
-
+        @endforeach
     @endif
 
 </div>

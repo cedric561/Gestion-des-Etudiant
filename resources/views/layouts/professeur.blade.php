@@ -2,16 +2,15 @@
 
 @section('sidebar')
 <style>
-        body { font-family: 'DM Sans', sans-serif; }
-        .font-playfair { font-family: 'Playfair Display', serif; }
-    </style>
+    body { font-family: 'DM Sans', sans-serif; }
+    .font-playfair { font-family: 'Playfair Display', serif; }
+</style>
 
 <div class="h-screen w-72 flex flex-col bg-gray-950 text-gray-200 shadow-2xl">
 
     <!-- BRAND -->
     <div class="px-6 py-6 border-b border-gray-800">
         <div class="flex items-center gap-4">
-
             <div class="w-14 h-14 bg-white/20 backdrop-blur rounded-2xl flex items-center justify-center">
                 <i class="bi bi-mortarboard text-3xl text-yellow-400"></i>
             </div>
@@ -22,7 +21,6 @@
                 </h1>
                 <p class="text-xs text-blue-300">Espace Professeur</p>
             </div>
-
         </div>
     </div>
 
@@ -33,9 +31,12 @@
             $menu = [
                 ['route' => 'professeur.dashboard', 'icon' => 'fas fa-tachometer-alt', 'label' => 'Dashboard'],
                 ['route' => 'professeur.cours.index', 'icon' => 'fas fa-book', 'label' => 'Mes Cours'],
+
+                // === NOUVEAU GROUPE ÉVALUATIONS ===
+                ['route' => 'professeur.evaluations.index', 'icon' => 'fas fa-clipboard-list', 'label' => 'Mes Évaluations'],
+                ['route' => 'professeur.evaluations.create', 'icon' => 'fas fa-plus-circle', 'label' => 'Nouvelle Évaluation'],
+
                 ['route' => 'professeur.etudiants.index', 'icon' => 'fas fa-users', 'label' => 'Mes Étudiants'],
-                ['route' => 'professeur.notes.index', 'icon' => 'fas fa-clipboard-list', 'label' => 'Liste des Notes'],
-                ['route' => 'professeur.notes.create', 'icon' => 'fas fa-edit', 'label' => 'Ajouter une Note'],
                 ['route' => 'professeur.emploi.index', 'icon' => 'fas fa-calendar-alt', 'label' => 'Emploi du Temps'],
             ];
         @endphp
@@ -57,20 +58,15 @@
 
     <!-- FOOTER -->
     <div class="px-4 py-4 border-t border-gray-800">
-
         <form method="POST" action="{{ route('logout') }}">
             @csrf
-
             <button type="submit"
                 class="w-full flex items-center gap-3 px-4 py-3 rounded-xl
                        text-red-400 hover:bg-red-900/20 hover:text-red-300 transition">
-
                 <i class="fas fa-sign-out-alt w-5"></i>
                 <span class="text-sm font-medium">Déconnexion</span>
-
             </button>
         </form>
-
     </div>
 
 </div>

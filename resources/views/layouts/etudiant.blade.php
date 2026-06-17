@@ -3,9 +3,10 @@
 @section('sidebar')
 
 <style>
-        body { font-family: 'DM Sans', sans-serif; }
-        .font-playfair { font-family: 'Playfair Display', serif; }
-    </style>
+    body { font-family: 'DM Sans', sans-serif; }
+    .font-playfair { font-family: 'Playfair Display', serif; }
+</style>
+
 <div class="h-screen w-72 flex flex-col bg-gray-950 text-gray-200 shadow-2xl">
 
     <!-- BRAND -->
@@ -44,6 +45,7 @@
                     'icon' => 'fas fa-calendar-alt',
                     'label' => 'Emploi du Temps'
                 ],
+
                 
             ];
         @endphp

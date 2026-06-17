@@ -177,16 +177,50 @@ Route::prefix('professeur')->middleware(['auth', 'professeur'])->group(function 
 
     Route::put('/notes/{note}', [App\Http\Controllers\Admin\NoteController::class, 'updateForProf'])
          ->name('professeur.notes.update');
+
+
+
+
+        Route::get('/evaluations', [App\Http\Controllers\Admin\NoteController::class, 'mesEvaluations'])
+     ->name('professeur.evaluations.index');
+
+Route::get('/evaluations/create', [App\Http\Controllers\Admin\NoteController::class, 'createEvaluation'])
+     ->name('professeur.evaluations.create');
+
+Route::post('/evaluations', [App\Http\Controllers\Admin\NoteController::class, 'storeEvaluation'])
+     ->name('professeur.evaluations.store');
+
+Route::get('/notes/saisir', [App\Http\Controllers\Admin\NoteController::class, 'saisirNotes'])
+     ->name('professeur.notes.saisir');
+
+Route::get('/notes/evaluation/{evaluation}/saisir', [App\Http\Controllers\Admin\NoteController::class, 'createNoteForEvaluation'])
+     ->name('professeur.notes.create-for-evaluation');
+
+Route::post('/notes/evaluation/{evaluation}', [App\Http\Controllers\Admin\NoteController::class, 'storeNoteForEvaluation'])
+     ->name('professeur.notes.store-for-evaluation');
+
+    Route::get('/notes/evaluation/{evaluation}/show', [App\Http\Controllers\Admin\NoteController::class, 'showNotes'])
+     ->name('professeur.notes.show');
+
+     Route::patch('/evaluations/{evaluation}/publish', [App\Http\Controllers\Admin\NoteController::class, 'publishEvaluation'])
+     ->name('professeur.evaluations.publish');
 });
 
-// ====================== ÉTUDIANT ======================
+
+
+// ====================== ESPACE ÉTUDIANT ======================
 Route::prefix('etudiant')->middleware(['auth', 'etudiant'])->group(function () {
+
     Route::get('/dashboard', [App\Http\Controllers\Admin\EtudiantController::class, 'dashboard'])
          ->name('etudiant.dashboard');
-    Route::get('/mes-notes', [App\Http\Controllers\Admin\EtudiantController::class, 'mesNotes'])
+
+    Route::get('/mes-notes', [App\Http\Controllers\Admin\NoteController::class, 'mesNotes'])
          ->name('etudiant.notes.index');
+
+    Route::get('/mes-notes/semestre/{semestre}', [App\Http\Controllers\Admin\NoteController::class, 'mesNotesParSemestre'])
+         ->name('etudiant.notes.par-semestre');
+
     Route::get('/emploi-du-temps', [App\Http\Controllers\Admin\EtudiantController::class, 'emploiDuTemps'])
          ->name('etudiant.emploi.index');
-
 
 });

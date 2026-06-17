@@ -31,4 +31,14 @@ class Creneau extends Model
     {
         return $this->belongsTo(Professeur::class);
     }
+
+    public function classe()
+{
+    return $this->belongsTo(Classe::class);
+}
+
+public function salle()
+{
+    return $this->belongsTo(Salle::class);
+}
 }

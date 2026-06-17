@@ -8,6 +8,7 @@ use App\Imports\EtudiantsImport;
 use App\Models\Etudiant;
 use App\Models\User;
 use App\Models\Classe;
+use App\Models\Creneau;
 use App\Models\Matiere;
 use App\Models\Filiere;
 use App\Models\AnneeAcademique;
@@ -116,7 +117,6 @@ class EtudiantController extends Controller
             return back()->withErrors(['error' => 'Erreur lors de l\'ajout : ' . $e->getMessage()]);
         }
     }
-
 public function dashboard()
 {
     $etudiant = auth()->user()->etudiant;
@@ -128,49 +128,39 @@ public function dashboard()
 
     // Dernières notes
     $notes = $etudiant->notes()
-                      ->with(['cours.matiere'])
+                      ->with(['evaluation.cours.matiere'])
                       ->latest()
                       ->take(10)
                       ->get();
 
-    // Emplois du temps complet
-    $emplois = EmploiDuTemps::with(['cours.matiere', 'cours.professeur.user', 'cours.salle'])
-                ->whereHas('cours', function($q) use ($etudiant, $anneeActive) {
-                    $q->where('classe_id', $etudiant->classe_id)
-                      ->where('annee_academique_id', $anneeActive?->id);
-                })
-                ->orderByRaw("FIELD(jour, 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi')")
-                ->orderBy('heure_debut')
-                ->get();
+    // Emploi du temps
+    $creneaux = Creneau::with(['emploiDuTemps', 'matiere', 'classe', 'salle'])
+        ->whereHas('emploiDuTemps', function ($query) use ($etudiant, $anneeActive) {
+            $query->where('classe_id', $etudiant->classe_id)
+                  ->where('annee_academique_id', $anneeActive?->id)
+                  ->where('is_active', true);
+        })
+        ->orderByRaw("FIELD(jour, 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi')")
+        ->orderBy('heure_debut')
+        ->get();
+
+    // Prochain cours
+    $prochainCours = $creneaux->first();   // Simplifié
 
     // Nombre de matières
-    $matieresCount = \App\Models\Matiere::whereHas('cours', function($q) use ($etudiant, $anneeActive) {
+    $matieresCount = Matiere::whereHas('cours', function($q) use ($etudiant, $anneeActive) {
         $q->where('classe_id', $etudiant->classe_id)
           ->where('annee_academique_id', $anneeActive?->id);
     })->count();
 
-    // ==================== PROCHAIN COURS (Version améliorée) ====================
-    $prochainCours = EmploiDuTemps::with(['cours.matiere', 'cours.salle'])
-        ->whereHas('cours', function($q) use ($etudiant, $anneeActive) {
-            $q->where('classe_id', $etudiant->classe_id)
-              ->where('annee_academique_id', $anneeActive?->id);
-        })
-        ->where(function($query) {
-            $today = Carbon::now()->locale('fr')->isoFormat('dddd');
-            $query->where('jour', '>=', $today)
-                  ->orWhereIn('jour', ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi']); // Sécurité pour le week-end
-        })
-        ->orderByRaw("FIELD(jour, 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi')")
-        ->orderBy('heure_debut')
-        ->first();
-
     return view('etudiant.dashboard', compact(
         'notes',
-        'emplois',
-        'matieresCount',
-        'prochainCours'
+        'creneaux',
+        'prochainCours',
+        'matieresCount'
     ));
 }
+
     public function mesNotes()
     {
         $etudiant = auth()->user()->etudiant;
@@ -182,20 +172,32 @@ public function dashboard()
         return view('etudiant.notes.index', compact('notes'));
     }
 
-    public function emploiDuTemps()
-    {
-        $etudiant = auth()->user()->etudiant;
-        $emplois = EmploiDuTemps::with(['cours.matiere', 'cours.professeur.user', 'cours.salle'])
-                    ->whereHas('cours', function($q) use ($etudiant) {
-                        $q->where('classe_id', $etudiant->classe_id)
-                          ->where('annee_academique_id', $etudiant->annee_academique_id);
-                    })
-                    ->orderByRaw("FIELD(jour, 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi')")
-                    ->orderBy('heure_debut')
-                    ->get();
+  public function emploiDuTemps()
+{
+    $etudiant = auth()->user()->etudiant;
 
-        return view('etudiant.emploi.index', compact('emplois'));
+    if (!$etudiant) {
+        abort(403);
     }
+
+    $anneeActive = AnneeAcademique::where('active', true)->first();
+
+    $creneaux = Creneau::with([
+                    'emploiDuTemps',
+                    'matiere',
+                    'salle'           // ← Important
+                ])
+        ->whereHas('emploiDuTemps', function ($query) use ($etudiant, $anneeActive) {
+            $query->where('classe_id', $etudiant->classe_id)
+                  ->where('annee_academique_id', $anneeActive?->id)
+                  ->where('is_active', true);
+        })
+        ->orderByRaw("FIELD(jour, 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi')")
+        ->orderBy('heure_debut')
+        ->get();
+
+    return view('etudiant.emploi-du-temps', compact('creneaux'));
+}
 
     private function generateMatricule($classe)
     {

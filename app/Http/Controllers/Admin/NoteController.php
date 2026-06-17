@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Note;
 use App\Models\Etudiant;
+use App\Models\Evaluation;
 use App\Models\Cours;
 use App\Models\AnneeAcademique;
 use App\Models\Classe;
@@ -74,27 +75,27 @@ class NoteController extends Controller
         return view('professeur.notes.show-by-classe', compact('classe', 'notesSem1', 'notesSem2'));
     }
 
-    /**
-     * Liste des classes du professeur pour gérer ses notes
-     */
-    public function mesNotes()
-    {
-        $professeur = auth()->user()->professeur;
-        if (!$professeur) abort(403);
+    // /**
+    //  * Liste des classes du professeur pour gérer ses notes
+    //  */
+    // public function mesNotes()
+    // {
+    //     $professeur = auth()->user()->professeur;
+    //     if (!$professeur) abort(403);
 
-        $anneeActive = AnneeAcademique::where('active', true)->first();
+    //     $anneeActive = AnneeAcademique::where('active', true)->first();
 
-        $classes = Classe::with('filiere')
-            ->whereIn('id', function ($query) use ($professeur, $anneeActive) {
-                $query->select('classe_id')
-                      ->from('cours')
-                      ->where('professeur_id', $professeur->id)
-                      ->where('annee_academique_id', $anneeActive?->id);
-            })
-            ->get();
+    //     $classes = Classe::with('filiere')
+    //         ->whereIn('id', function ($query) use ($professeur, $anneeActive) {
+    //             $query->select('classe_id')
+    //                   ->from('cours')
+    //                   ->where('professeur_id', $professeur->id)
+    //                   ->where('annee_academique_id', $anneeActive?->id);
+    //         })
+    //         ->get();
 
-        return view('professeur.notes.index', compact('classes'));
-    }
+    //     return view('professeur.notes.index', compact('classes'));
+    // }
 
     // ====================== CRUD PROFESSEUR ======================
 
@@ -203,4 +204,235 @@ class NoteController extends Controller
         return redirect()->back()
                          ->with('success', 'Note supprimée avec succès.');
     }
+
+
+
+    // ====================== ÉVALUATIONS (Professeur) ======================
+
+/**
+ * Liste des évaluations du professeur
+ */
+public function mesEvaluations()
+{
+    $professeur = auth()->user()->professeur;
+
+    $evaluations = Evaluation::with(['cours.matiere', 'cours.classe'])
+        ->whereHas('cours', function ($query) use ($professeur) {
+            $query->where('professeur_id', $professeur->id);
+        })
+        ->orderBy('date_evaluation', 'desc')
+        ->get();
+
+    return view('professeur.evaluations.index', compact('evaluations'));
+}
+
+/**
+ * Formulaire de création d'une évaluation
+ */
+public function createEvaluation()
+{
+    $professeur = auth()->user()->professeur;
+
+    $cours = $professeur->cours()
+        ->with(['matiere', 'classe'])
+        ->get();
+
+    return view('professeur.evaluations.create', compact('cours'));
+}
+
+/**
+ * Enregistrement d'une nouvelle évaluation
+ */
+public function storeEvaluation(Request $request)
+{
+    $request->validate([
+        'cours_id'         => 'required|exists:cours,id',
+        'titre'            => 'required|string|max:255',
+        'type'             => 'required|string|max:100',
+        'date_evaluation'  => 'required|date',
+        'semestre'         => 'required|in:Semestre 1,Semestre 2',
+        'coefficient'      => 'required|numeric|min:0.5|max:5',
+    ]);
+
+    Evaluation::create([
+        'cours_id'         => $request->cours_id,
+        'titre'            => $request->titre,
+        'type'             => $request->type,
+        'date_evaluation'  => $request->date_evaluation,
+        'semestre'         => $request->semestre,
+        'coefficient'      => $request->coefficient,
+        'is_published'     => false,
+    ]);
+
+    return redirect()->route('professeur.evaluations.index')
+                     ->with('success', 'Évaluation créée avec succès.');
+}
+
+
+/**
+ * Liste des évaluations pour saisir les notes
+ */
+public function saisirNotes()
+{
+    $professeur = auth()->user()->professeur;
+
+    $evaluations = Evaluation::with(['cours.matiere', 'cours.classe'])
+        ->whereHas('cours', function ($query) use ($professeur) {
+            $query->where('professeur_id', $professeur->id);
+        })
+        ->where('is_published', false)   // On montre d'abord les non publiées
+        ->orderBy('date_evaluation', 'desc')
+        ->get();
+
+    return view('professeur.notes.saisir', compact('evaluations'));
+}
+
+/**
+ * Formulaire de saisie des notes pour une évaluation
+ */
+public function createNoteForEvaluation(Evaluation $evaluation)
+{
+    $professeur = auth()->user()->professeur;
+
+    if ($evaluation->cours->professeur_id !== $professeur->id) {
+        abort(403, 'Cette évaluation ne vous appartient pas.');
+    }
+
+    $etudiants = $evaluation->cours->classe->etudiants()
+                    ->with('user')
+                    ->get();
+
+    // Notes déjà existantes pour cette évaluation
+    $notesExistantes = Note::where('evaluation_id', $evaluation->id)
+                           ->pluck('note', 'etudiant_id');
+
+    return view('professeur.notes.create-for-evaluation',
+                compact('evaluation', 'etudiants', 'notesExistantes'));
+}
+
+/**
+ * Enregistrement des notes
+ */
+public function storeNoteForEvaluation(Request $request, Evaluation $evaluation)
+{
+    $professeur = auth()->user()->professeur;
+
+    if ($evaluation->cours->professeur_id !== $professeur->id) {
+        abort(403);
+    }
+
+    $request->validate([
+        'notes' => 'required|array',
+        'notes.*' => 'nullable|numeric|min:0|max:20',
+    ]);
+
+ foreach ($request->notes as $etudiant_id => $note_value) {
+    if ($note_value !== null && $note_value !== '') {
+
+        $commentaire = $request->commentaires[$etudiant_id] ?? null;
+
+        Note::updateOrCreate(
+            [
+                'evaluation_id' => $evaluation->id,
+                'etudiant_id'   => $etudiant_id,
+            ],
+            [
+                'cours_id'             => $evaluation->cours_id,
+                'note'                 => $note_value,
+                'semestre'             => $evaluation->semestre,
+                'type'                 => $evaluation->type,
+                'annee_academique_id'  => $evaluation->cours->annee_academique_id ?? null,
+                'commentaire'          => $commentaire,        // ← Ajout important
+            ]
+        );
+    }
+}
+
+    return redirect()->route('professeur.evaluations.index')
+                     ->with('success', 'Notes enregistrées avec succès pour cette évaluation.');
+}
+
+
+/**
+ * Liste des notes pour une évaluation (Vue Professeur)
+ */
+public function showNotes(Evaluation $evaluation)
+{
+    $professeur = auth()->user()->professeur;
+
+    if ($evaluation->cours->professeur_id !== $professeur->id) {
+        abort(403);
+    }
+
+    $notes = Note::with('etudiant.user')
+                 ->where('evaluation_id', $evaluation->id)
+                 ->get();
+
+    return view('professeur.notes.show', compact('evaluation', 'notes'));
+}
+
+/**
+ * Publier / Dépublier une évaluation
+ */
+public function publishEvaluation(Evaluation $evaluation)
+{
+    $professeur = auth()->user()->professeur;
+
+    if ($evaluation->cours->professeur_id !== $professeur->id) {
+        abort(403);
+    }
+
+    $evaluation->update([
+        'is_published' => !$evaluation->is_published
+    ]);
+
+    $status = $evaluation->is_published ? 'publiée' : 'dépubliée';
+
+    return back()->with('success', "L'évaluation a été {$status} avec succès.");
+}
+
+// ====================== ESPACE ÉTUDIANT ======================
+
+/**
+ * Mes Notes - Vue principale (par semestre)
+ */
+public function mesNotes()
+{
+    $etudiant = auth()->user()->etudiant;
+
+    if (!$etudiant) {
+        abort(403, 'Accès refusé.');
+    }
+
+    $notes = Note::with(['evaluation.cours.matiere'])
+                 ->where('etudiant_id', $etudiant->id)
+                 ->orderBy('semestre')
+                 ->orderBy('created_at', 'desc')
+                 ->get()
+                 ->groupBy('semestre');
+
+    return view('etudiant.notes.index', compact('notes'));
+}
+
+/**
+ * Notes détaillées par semestre
+ */
+public function mesNotesParSemestre($semestre)
+{
+    $etudiant = auth()->user()->etudiant;
+
+    if (!$etudiant) {
+        abort(403);
+    }
+
+    $notes = Note::with(['evaluation.cours.matiere'])
+                 ->where('etudiant_id', $etudiant->id)
+                 ->where('semestre', $semestre)
+                 ->orderBy('created_at')
+                 ->get();
+
+    $moyenneGenerale = $notes->avg('note');
+
+    return view('etudiant.notes.par-semestre', compact('notes', 'semestre', 'moyenneGenerale'));
+}
 }
