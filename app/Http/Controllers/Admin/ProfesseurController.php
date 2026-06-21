@@ -8,6 +8,8 @@ use App\Imports\ProfesseursImport;
 use App\Models\Professeur;
 use App\Models\User;
 use App\Models\Etudiant;
+use App\Models\Creneau;
+use App\Models\Evaluation;
 use App\Models\Cours;
 use App\Models\EmploiDuTemps;
 use App\Models\AnneeAcademique;
@@ -154,36 +156,53 @@ class ProfesseurController extends Controller
 
     // ====================== ESPACE PROFESSEUR ======================
 
-    public function dashboard()
-    {
-        $professeur = auth()->user()->professeur;
-        if (!$professeur) {
-            abort(403);
-        }
+public function dashboard()
+{
+    $professeur = auth()->user()->professeur;
 
-        $anneeActive = AnneeAcademique::where('active', true)->first();
-
-        $cours = $professeur->cours()
-            ->with(['matiere', 'classe'])
-            ->where('annee_academique_id', $anneeActive?->id)
-            ->get();
-
-        $anneeActive = AnneeAcademique::where('active', true)->first();
-
-$emplois = EmploiDuTemps::with(['creneaux.matiere'])
-    ->where('annee_academique_id', $anneeActive?->id)
-    ->get();
-
-        $totalEtudiants = Etudiant::whereIn('classe_id', function($query) use ($professeur, $anneeActive) {
-            $query->select('classe_id')
-                  ->from('cours')
-                  ->where('professeur_id', $professeur->id)
-                  ->where('annee_academique_id', $anneeActive?->id);
-        })
-        ->count();
-
-        return view('professeur.dashboard', compact('cours', 'emplois', 'totalEtudiants'));
+    if (!$professeur) {
+        abort(403);
     }
+
+    $anneeActive = AnneeAcademique::where('active', true)->first();
+
+    // Mes Cours
+    $cours = $professeur->cours()
+        ->with(['matiere', 'classe'])
+        ->where('annee_academique_id', $anneeActive?->id)
+        ->get();
+
+    // Emploi du Temps
+    $emplois = Creneau::with(['emploiDuTemps', 'matiere', 'salle'])
+        ->whereHas('emploiDuTemps', function ($query) use ($professeur, $anneeActive) {
+            $query->where('professeur_id', $professeur->id)
+                  ->where('annee_academique_id', $anneeActive?->id)
+                  ->where('is_active', true);
+        })
+        ->get();
+
+    $totalEtudiants = Etudiant::whereIn('classe_id', function($query) use ($professeur, $anneeActive) {
+        $query->select('classe_id')
+              ->from('cours')
+              ->where('professeur_id', $professeur->id)
+              ->where('annee_academique_id', $anneeActive?->id);
+    })->count();
+
+ $evaluations = Evaluation::with(['cours.matiere', 'cours.classe'])
+        ->whereHas('cours', function ($query) use ($professeur) {
+            $query->where('professeur_id', $professeur->id);
+        })
+        ->orderBy('date_evaluation', 'desc')
+        ->get();
+
+    return view('professeur.dashboard', compact(
+        'cours',
+        'emplois',
+        'evaluations',
+        'totalEtudiants',
+        
+    ));
+}
 
     public function mesEtudiants()
 {

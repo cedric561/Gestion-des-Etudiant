@@ -19,15 +19,21 @@ class NoteController extends Controller
      * Liste des classes pour gérer les notes (Admin)
      */
     public function index()
-    {
-        $anneeActive = AnneeAcademique::where('active', true)->first();
+{
+    $anneeActive = AnneeAcademique::where('active', true)->first();
 
-        $classes = Classe::with('filiere')
-            ->where('annee_academique_id', $anneeActive?->id)
-            ->get();
+    $classes = Classe::with(['filiere', 'anneeAcademique'])
+        ->where('annee_academique_id', $anneeActive?->id)
+        ->get();
 
-        return view('admin.notes.index', compact('classes'));
+    // Filtre par classe
+    $filteredClasses = null;
+    if (request('classe_id')) {
+        $filteredClasses = $classes->where('id', request('classe_id'));
     }
+
+    return view('admin.notes.index', compact('classes', 'filteredClasses'));
+}
 
     /**
      * Notes d'une classe spécifique (Admin)
@@ -318,38 +324,32 @@ public function storeNoteForEvaluation(Request $request, Evaluation $evaluation)
     $professeur = auth()->user()->professeur;
 
     if ($evaluation->cours->professeur_id !== $professeur->id) {
-        abort(403);
+        abort(403, 'Cette évaluation ne vous appartient pas.');
     }
 
     $request->validate([
-        'notes' => 'required|array',
-        'notes.*' => 'nullable|numeric|min:0|max:20',
+        'etudiant_id' => 'required|exists:etudiants,id',
+        'note'        => 'required|numeric|min:0|max:20',
+        'commentaire' => 'nullable|string|max:500',
     ]);
 
- foreach ($request->notes as $etudiant_id => $note_value) {
-    if ($note_value !== null && $note_value !== '') {
+    // Enregistrement ou mise à jour
+    Note::updateOrCreate(
+        [
+            'evaluation_id' => $evaluation->id,
+            'etudiant_id'   => $request->etudiant_id,
+        ],
+        [
+            'cours_id'             => $evaluation->cours_id,
+            'note'                 => $request->note,
+            'commentaire'          => $request->commentaire,
+            'semestre'             => $evaluation->semestre,
+            'type'                 => $evaluation->type,
+            'annee_academique_id'  => $evaluation->cours->annee_academique_id ?? null,
+        ]
+    );
 
-        $commentaire = $request->commentaires[$etudiant_id] ?? null;
-
-        Note::updateOrCreate(
-            [
-                'evaluation_id' => $evaluation->id,
-                'etudiant_id'   => $etudiant_id,
-            ],
-            [
-                'cours_id'             => $evaluation->cours_id,
-                'note'                 => $note_value,
-                'semestre'             => $evaluation->semestre,
-                'type'                 => $evaluation->type,
-                'annee_academique_id'  => $evaluation->cours->annee_academique_id ?? null,
-                'commentaire'          => $commentaire,        // ← Ajout important
-            ]
-        );
-    }
-}
-
-    return redirect()->route('professeur.evaluations.index')
-                     ->with('success', 'Notes enregistrées avec succès pour cette évaluation.');
+    return redirect()->back();
 }
 
 

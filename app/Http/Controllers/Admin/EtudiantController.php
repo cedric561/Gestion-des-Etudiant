@@ -51,7 +51,12 @@ class EtudiantController extends Controller
             ->withCount('etudiants')
             ->get();
 
-        return view('admin.etudiants.classes-by-annee', compact('annee', 'classes'));
+        $filteredClasses = null;
+        if (request('classe_id')) {
+            $filteredClasses = $classes->where('id', request('classe_id'));
+        }
+
+        return view('admin.etudiants.classes-by-annee', compact('annee', 'classes','filteredClasses'));
     }
 
     public function etudiantsByClasse(Classe $classe)
@@ -172,12 +177,12 @@ public function dashboard()
         return view('etudiant.notes.index', compact('notes'));
     }
 
-  public function emploiDuTemps()
+public function emploiDuTemps()
 {
     $etudiant = auth()->user()->etudiant;
 
     if (!$etudiant) {
-        abort(403);
+        abort(403, 'Accès refusé.');
     }
 
     $anneeActive = AnneeAcademique::where('active', true)->first();
@@ -185,7 +190,7 @@ public function dashboard()
     $creneaux = Creneau::with([
                     'emploiDuTemps',
                     'matiere',
-                    'salle'           // ← Important
+                    'salle'          // ← Très important
                 ])
         ->whereHas('emploiDuTemps', function ($query) use ($etudiant, $anneeActive) {
             $query->where('classe_id', $etudiant->classe_id)

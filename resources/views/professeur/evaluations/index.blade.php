@@ -5,73 +5,59 @@
 @section('prof-content')
 
 <div class="min-h-screen bg-slate-50">
-    <div class="max-w-7xl mx-auto px-6 py-8">
+    <div class="max-w-7xl mx-auto px-6 py-10">
 
-        <!-- Header -->
-        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 mb-8">
+        <!-- HEADER -->
+        <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6 mb-10">
 
             <div>
-                <h1 class="text-3xl font-bold text-slate-900">
-                    Mes Évaluations
-                </h1>
-                <p class="mt-2 text-sm text-slate-500">
-                    Gérez vos contrôles, devoirs et examens.
+                <div class="flex items-center gap-3 mb-2">
+                    <div class="w-11 h-11 rounded-2xl bg-white flex items-center justify-center shadow-sm border border-slate-200">
+                        <i class="fas fa-clipboard-list text-slate-700"></i>
+                    </div>
+
+                    <h1 class="text-3xl lg:text-4xl font-bold text-slate-900 tracking-tight">
+                        Mes Évaluations
+                    </h1>
+                </div>
+
+                <p class="text-sm text-slate-500 max-w-md">
+                    Gérez vos contrôles, devoirs et examens avec une interface claire et structurée.
                 </p>
             </div>
 
             <a href="{{ route('professeur.evaluations.create') }}"
-               class="inline-flex items-center justify-center gap-2 px-5 py-3 bg-slate-900 text-white rounded-xl font-medium hover:bg-slate-800 transition">
+               class="inline-flex items-center gap-2 px-5 py-3
+                      bg-slate-900 text-white rounded-2xl font-medium
+                      hover:bg-slate-800 active:scale-[0.98]
+                      transition shadow-md shadow-slate-900/10">
+
                 <i class="fas fa-plus text-sm"></i>
                 Nouvelle évaluation
             </a>
 
         </div>
 
-        <!-- Statistiques -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-8">
-
-            <div class="bg-white border border-slate-200 rounded-2xl p-5">
-                <p class="text-sm text-slate-500">Total évaluations</p>
-                <h3 class="mt-2 text-3xl font-bold text-slate-900">
-                    {{ $evaluations->count() }}
-                </h3>
-            </div>
-
-            <div class="bg-white border border-slate-200 rounded-2xl p-5">
-                <p class="text-sm text-slate-500">Publiées</p>
-                <h3 class="mt-2 text-3xl font-bold text-emerald-600">
-                    {{ $evaluations->where('is_published', true)->count() }}
-                </h3>
-            </div>
-
-            <div class="bg-white border border-slate-200 rounded-2xl p-5">
-                <p class="text-sm text-slate-500">Brouillons</p>
-                <h3 class="mt-2 text-3xl font-bold text-amber-600">
-                    {{ $evaluations->where('is_published', false)->count() }}
-                </h3>
-            </div>
-
-        </div>
-
         @if($evaluations->isEmpty())
 
-            <!-- Empty State -->
-            <div class="bg-white border border-dashed border-slate-300 rounded-3xl p-16 text-center">
+            <!-- EMPTY STATE -->
+            <div class="bg-white border border-slate-200/60 rounded-3xl p-16 text-center shadow-sm">
 
-                <div class="w-16 h-16 mx-auto flex items-center justify-center rounded-2xl bg-slate-100 mb-5">
-                    <i class="fas fa-file-alt text-2xl text-slate-500"></i>
+                <div class="w-16 h-16 mx-auto rounded-2xl bg-slate-100 flex items-center justify-center shadow-sm">
+                    <i class="fas fa-file-alt text-xl text-slate-500"></i>
                 </div>
 
-                <h3 class="text-lg font-semibold text-slate-800">
-                    Aucune évaluation disponible
+                <h3 class="mt-6 text-lg font-semibold text-slate-900">
+                    Aucune évaluation
                 </h3>
 
-                <p class="mt-2 text-slate-500">
-                    Commencez par créer votre première évaluation.
+                <p class="text-sm text-slate-500 mt-2">
+                    Crée ta première évaluation pour commencer à organiser tes cours.
                 </p>
 
                 <a href="{{ route('professeur.evaluations.create') }}"
-                   class="inline-flex items-center gap-2 mt-6 px-5 py-3 bg-slate-900 text-white rounded-xl hover:bg-slate-800 transition">
+                   class="inline-flex items-center gap-2 mt-6 px-5 py-3
+                          bg-slate-900 text-white rounded-2xl hover:bg-slate-800 transition shadow-sm">
                     <i class="fas fa-plus"></i>
                     Créer une évaluation
                 </a>
@@ -80,20 +66,23 @@
 
         @else
 
-            <!-- Liste -->
+            <!-- GRID -->
             <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
 
                 @foreach($evaluations as $evaluation)
 
-                    <div class="bg-white border border-slate-200 rounded-3xl overflow-hidden hover:shadow-lg transition duration-300">
+                    <!-- CARD -->
+                    <div class="bg-white rounded-3xl border border-slate-200/60
+                                shadow-sm hover:shadow-md transition-all duration-300
+                                hover:-translate-y-[2px] overflow-hidden">
 
-                        <!-- Bandeau -->
-                        <div class="px-6 py-4 border-b border-slate-100">
+                        <!-- HEADER CARD -->
+                        <div class="p-6 border-b border-slate-100">
 
                             <div class="flex items-start justify-between gap-4">
 
                                 <div>
-                                    <h3 class="font-semibold text-lg text-slate-900">
+                                    <h3 class="text-base font-semibold text-slate-900">
                                         {{ $evaluation->titre }}
                                     </h3>
 
@@ -101,17 +90,20 @@
                                         {{ $evaluation->cours->matiere->nom ?? 'Matière' }}
                                     </p>
 
-                                    <p class="text-sm text-slate-500">
+                                    <p class="text-xs text-slate-400">
                                         {{ $evaluation->cours->classe->nom ?? 'Classe' }}
                                     </p>
                                 </div>
 
+                                <!-- STATUS -->
                                 @if($evaluation->is_published)
-                                    <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-emerald-100 text-emerald-700">
+                                    <span class="px-3 py-1 text-xs font-medium rounded-full
+                                                 bg-emerald-50 text-emerald-700 border border-emerald-200">
                                         Publié
                                     </span>
                                 @else
-                                    <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-amber-100 text-amber-700">
+                                    <span class="px-3 py-1 text-xs font-medium rounded-full
+                                                 bg-amber-50 text-amber-700 border border-amber-200">
                                         Brouillon
                                     </span>
                                 @endif
@@ -120,65 +112,64 @@
 
                         </div>
 
-                        <!-- Infos -->
-                        <div class="p-6">
+                        <!-- BODY -->
+                        <div class="p-6 space-y-3 text-sm">
 
-                            <div class="space-y-4">
-
-                                <div class="flex justify-between">
-                                    <span class="text-sm text-slate-500">Type</span>
-                                    <span class="text-sm font-medium text-slate-800">
-                                        {{ $evaluation->type }}
-                                    </span>
-                                </div>
-
-                                <div class="flex justify-between">
-                                    <span class="text-sm text-slate-500">Date</span>
-                                    <span class="text-sm font-medium text-slate-800">
-                                        {{ $evaluation->date_evaluation
-                                            ? \Carbon\Carbon::parse($evaluation->date_evaluation)->format('d/m/Y')
-                                            : 'Non définie' }}
-                                    </span>
-                                </div>
-
-                                <div class="flex justify-between">
-                                    <span class="text-sm text-slate-500">Semestre</span>
-                                    <span class="text-sm font-medium text-slate-800">
-                                        {{ $evaluation->semestre }}
-                                    </span>
-                                </div>
-
+                            <div class="flex justify-between">
+                                <span class="text-slate-500">Type</span>
+                                <span class="font-medium text-slate-800">
+                                    {{ $evaluation->type }}
+                                </span>
                             </div>
 
-                            <!-- Actions -->
-                            <div class="grid grid-cols-2 gap-3 mt-6">
+                            <div class="flex justify-between">
+                                <span class="text-slate-500">Date</span>
+                                <span class="font-medium text-slate-800">
+                                    {{ $evaluation->date_evaluation
+                                        ? \Carbon\Carbon::parse($evaluation->date_evaluation)->format('d/m/Y')
+                                        : '—' }}
+                                </span>
+                            </div>
+
+                            <div class="flex justify-between">
+                                <span class="text-slate-500">Semestre</span>
+                                <span class="font-medium text-slate-800">
+                                    {{ $evaluation->semestre }}
+                                </span>
+                            </div>
+
+                        </div>
+
+                        <!-- ACTIONS -->
+                        <div class="p-6 pt-0 space-y-3">
+
+                            <div class="grid grid-cols-2 gap-3">
 
                                 <a href="{{ route('professeur.notes.create-for-evaluation', $evaluation) }}"
-                                   class="text-center py-3 rounded-xl bg-slate-900 text-white text-sm font-medium hover:bg-slate-800 transition">
-                                    Saisir notes
+                                   class="text-center py-3 rounded-2xl bg-slate-900 text-white text-sm font-medium
+                                          hover:bg-slate-800 transition shadow-sm">
+                                    Notes
                                 </a>
 
                                 <a href="{{ route('professeur.notes.show', $evaluation) }}"
-                                   class="text-center py-3 rounded-xl border border-slate-300 text-slate-700 text-sm font-medium hover:bg-slate-50 transition">
-                                    Voir notes
+                                   class="text-center py-3 rounded-2xl border border-slate-200 text-slate-700 text-sm font-medium
+                                          hover:bg-slate-50 transition">
+                                    Voir
                                 </a>
 
                             </div>
 
                             <form action="{{ route('professeur.evaluations.publish', $evaluation) }}"
-                                  method="POST"
-                                  class="mt-3">
+                                  method="POST">
                                 @csrf
                                 @method('PATCH')
 
                                 <button type="submit"
-                                        class="w-full py-3 rounded-xl text-sm font-medium transition
+                                        class="w-full py-3 rounded-2xl text-sm font-medium transition
                                         {{ $evaluation->is_published
                                             ? 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-                                            : 'bg-emerald-600 text-white hover:bg-emerald-700' }}">
-                                    {{ $evaluation->is_published
-                                        ? 'Dépublier'
-                                        : 'Publier aux étudiants' }}
+                                            : 'bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm' }}">
+                                    {{ $evaluation->is_published ? 'Dépublier' : 'Publier' }}
                                 </button>
 
                             </form>

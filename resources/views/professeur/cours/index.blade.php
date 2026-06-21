@@ -4,95 +4,60 @@
 
 @section('prof-content')
 
-<div class="max-w-7xl mx-auto px-4 py-8">
+<div class="max-w-6xl mx-auto px-4 py-10">
 
     <!-- HEADER -->
-    <div class="mb-10">
-
-        <div class="flex items-center gap-3 mb-2">
-
-            <div class="w-12 h-12 rounded-2xl bg-blue-50 flex items-center justify-center">
-                <i class="bi bi-easel2 text-[#243f73] text-2xl"></i>
-            </div>
-
-            <div>
-                <h1 class="text-3xl font-bold text-gray-900">
-                    Mes Cours
-                </h1>
-
-                <p class="text-gray-500 mt-1">
-                    Liste de tous vos cours assignés
-                </p>
-            </div>
-
-        </div>
-
+    <div class="mb-8">
+        <h1 class="text-2xl font-semibold text-gray-900">Mes Cours</h1>
+        <p class="text-sm text-gray-500">Liste de tous vos cours assignés</p>
     </div>
 
     @forelse($cours as $cour)
 
-        <!-- CARD LIST STYLE -->
-        <div class="bg-white border border-gray-100 rounded-3xl p-6 mb-5
-                    hover:shadow-md hover:border-[#243f73]
-                    transition-all duration-300 group">
+        <!-- RECTANGLE COURS -->
+        <div class="w-full border border-gray-300 bg-white rounded-xl mb-4">
 
-            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+            <div class="flex items-center justify-between px-6 py-5">
 
                 <!-- LEFT -->
                 <div class="flex items-center gap-4">
 
-                    <!-- ICON -->
-                    <div class="w-14 h-14 rounded-2xl bg-blue-50 flex items-center justify-center">
-                        <i class="bi bi-book text-[#243f73] text-2xl"></i>
+                    <div class="w-12 h-12 rounded-lg border border-gray-200 flex items-center justify-center bg-gray-50">
+                        <i class="bi bi-book text-gray-700 text-xl"></i>
                     </div>
 
-                    <!-- INFOS -->
                     <div>
-
-                        <h3 class="text-lg font-bold text-gray-800 group-hover:text-[#243f73] transition">
+                        <h2 class="text-base font-semibold text-gray-800">
                             {{ $cour->matiere->nom }}
-                        </h3>
+                        </h2>
 
-                        <p class="text-sm text-gray-500 mt-1">
-                            Classe : <span class="font-medium text-gray-700">{{ $cour->classe->nom }}</span>
+                        <p class="text-sm text-gray-500">
+                            Classe : <span class="text-gray-700 font-medium">{{ $cour->classe->nom }}</span>
                         </p>
-
                     </div>
 
                 </div>
 
                 <!-- RIGHT -->
-                <div class="flex items-center gap-4">
+                <div class="flex items-center gap-6 text-sm">
 
-                    <!-- COEFFICIENT -->
-                    <div class="px-4 py-2 rounded-2xl bg-gray-50 border border-gray-100 text-center">
-
-                        <p class="text-xs text-gray-500">Coefficient</p>
-
-                        <p class="text-sm font-bold text-[#243f73]">
+                    <div class="text-center">
+                        <p class="text-xs text-gray-500">Coef</p>
+                        <p class="font-semibold text-gray-800">
                             {{ $cour->matiere->coefficient }}
                         </p>
-
                     </div>
 
-                    <!-- SALLE -->
-                    <div class="px-4 py-2 rounded-2xl bg-gray-50 border border-gray-100 text-center">
-
+                    <div class="text-center">
                         <p class="text-xs text-gray-500">Salle</p>
-
-                        <p class="text-sm font-medium text-gray-700">
+                        <p class="font-semibold text-gray-800">
                             {{ $cour->salle->nom ?? '—' }}
                         </p>
-
                     </div>
 
-                    <!-- BADGE -->
-                    <div class="hidden md:block">
-                        <span class="px-4 py-2 text-xs font-semibold rounded-2xl
-                                     bg-blue-50 text-[#243f73]">
-                            Cours actif
-                        </span>
-                    </div>
+                    <span class="px-3 py-1 text-xs border border-gray-300 rounded-md text-gray-600">
+                        Actif
+                    </span>
 
                 </div>
 
@@ -102,21 +67,11 @@
 
     @empty
 
-        <!-- EMPTY STATE -->
-        <div class="bg-white border border-dashed border-gray-300 rounded-3xl p-16 text-center">
-
-            <div class="w-16 h-16 mx-auto bg-gray-50 rounded-2xl flex items-center justify-center mb-4">
-                <i class="bi bi-journal-x text-3xl text-gray-400"></i>
-            </div>
-
-            <h3 class="text-lg font-semibold text-gray-700">
-                Aucun cours assigné
-            </h3>
-
-            <p class="text-gray-500 mt-2">
-                Vous n’avez pas encore de cours attribués pour cette année.
-            </p>
-
+        <!-- EMPTY -->
+        <div class="border border-dashed border-gray-300 rounded-xl p-12 text-center">
+            <i class="bi bi-journal-x text-3xl text-gray-400"></i>
+            <p class="text-gray-600 mt-3 font-medium">Aucun cours assigné</p>
+            <p class="text-sm text-gray-500">Vous n’avez pas encore de cours.</p>
         </div>
 
     @endforelse

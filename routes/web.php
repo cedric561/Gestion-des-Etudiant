@@ -144,6 +144,7 @@ Route::prefix('admin/emplois')->name('admin.emplois.')->group(function () {
          ->name('admin.emplois.index');
     Route::get('/emplois/classe/{classe}', [App\Http\Controllers\Admin\EmploiDuTempsController::class, 'showByClasse'])
          ->name('admin.emplois.by-classe');
+  
 
 
 });

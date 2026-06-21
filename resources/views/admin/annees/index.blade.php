@@ -166,7 +166,7 @@
                                     @else
 
                                         <span class="text-xs text-gray-400">
-                                            Année en cour
+                                            Année en cours
                                         </span>
 
                                     @endif

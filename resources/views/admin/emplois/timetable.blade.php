@@ -9,6 +9,9 @@
             <h1 class="text-3xl font-bold text-gray-800">{{ $emploi->titre }}</h1>
             <p class="text-gray-600">{{ $classe->nom }} • {{ $emploi->description ?? 'Emploi du temps de cette semaine' }}</p>
         </div>
+        
+
+
        <a href="{{ route('admin.emplois.create', ['classe_id' => $classe->id, 'emploi_id' => $emploi->id]) }}"
    class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-2xl flex items-center gap-2">
     <i class="fas fa-plus"></i> Ajouter Créneau
@@ -66,6 +69,11 @@
                                             <p class="text-xs text-gray-600 mt-1">
                                                 {{ $creneau->emploiDuTemps->classe->nom ?? '' }}
                                             </p>
+                                                    <p class="text-xs text-gray-600 mt-1">
+                                                        {{ $creneau->salle->nom ?? 'Salle non assignée' }}
+                                                    </p>
+
+
                                         </div>
                                     @else
                                         <div class="h-full flex items-center justify-center text-gray-300 text-2xl">

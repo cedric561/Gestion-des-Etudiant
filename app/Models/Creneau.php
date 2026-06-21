@@ -12,6 +12,7 @@ class Creneau extends Model
         'emploi_du_temps_id',
         'matiere_id',
         'professeur_id',
+        'salle_id',
         'jour',
         'heure_debut',
         'heure_fin',

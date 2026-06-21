@@ -30,7 +30,6 @@
         @php
             $menu = [
                 ['route' => 'professeur.dashboard', 'icon' => 'fas fa-tachometer-alt', 'label' => 'Dashboard'],
-                ['route' => 'professeur.cours.index', 'icon' => 'fas fa-book', 'label' => 'Mes Cours'],
 
                 // === NOUVEAU GROUPE ÉVALUATIONS ===
                 ['route' => 'professeur.evaluations.index', 'icon' => 'fas fa-clipboard-list', 'label' => 'Mes Évaluations'],

@@ -9,6 +9,7 @@ class Evaluation extends Model
     protected $fillable = [
         'cours_id',
         'titre',
+        'professeur_id',
         'type',
         'date_evaluation',
         'semestre',
@@ -31,4 +32,9 @@ protected $casts = [
     {
         return $this->hasMany(Note::class);
     }
+
+    public function professeur()
+{
+    return $this->belongsTo(Professeur::class);
+}
 }

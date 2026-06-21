@@ -3,165 +3,158 @@
 @section('title', 'Mon Emploi du Temps')
 
 @section('etudiant-content')
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
 
-    <!-- Header -->
-    <div class="mb-8 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+<div class="max-w-7xl mx-auto px-6 py-10">
+
+    <!-- HEADER -->
+    <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-10">
+
         <div>
-            <h1 class="text-3xl font-bold tracking-tight text-gray-900">
+            <h1 class="text-3xl font-bold text-slate-900">
                 Mon Emploi du Temps
             </h1>
-            <p class="mt-2 text-sm text-gray-500">
+
+            <p class="text-sm text-slate-500 mt-1">
                 Consultez votre planning hebdomadaire
             </p>
         </div>
 
-        <div class="inline-flex items-center px-4 py-2 bg-white border border-gray-200 rounded-xl shadow-sm">
-            <svg xmlns="http://www.w3.org/2000/svg"
-                 class="w-4 h-4 text-gray-500 mr-2"
-                 fill="none"
-                 viewBox="0 0 24 24"
-                 stroke="currentColor">
-                <path stroke-linecap="round"
-                      stroke-linejoin="round"
-                      stroke-width="2"
-                      d="M8 7V3m8 4V3m-9 8h10m-13 9h16a2 2 0 002-2V7a2 2 0 00-2-2H4a2 2 0 00-2 2v11a2 2 0 002 2z"/>
-            </svg>
-            <span class="text-sm font-medium text-gray-700">
-                {{ now()->format('d/m/Y') }}
-            </span>
+        <div class="bg-white border border-slate-200 rounded-xl px-4 py-2 text-sm text-slate-600 shadow-sm">
+            📅 {{ now()->format('d/m/Y') }}
         </div>
+
     </div>
 
     @if($creneaux->isEmpty())
 
-        <!-- Etat vide -->
-        <div class="bg-white border border-gray-200 rounded-2xl shadow-sm p-12 text-center">
-            <div class="mx-auto w-16 h-16 rounded-full bg-gray-100 flex items-center justify-center mb-5">
-                <i class="bi bi-calendar-x text-3xl text-gray-400"></i>
+        <!-- EMPTY -->
+        <div class="bg-white border border-slate-200 rounded-3xl shadow-sm p-14 text-center">
+
+            <div class="w-16 h-16 mx-auto rounded-2xl bg-slate-100 flex items-center justify-center">
+                <i class="bi bi-calendar-x text-2xl text-slate-400"></i>
             </div>
 
-            <h3 class="text-lg font-semibold text-gray-800">
+            <h3 class="text-lg font-semibold text-slate-800 mt-6">
                 Aucun emploi du temps disponible
             </h3>
 
-            <p class="text-gray-500 mt-2">
-                Aucun emploi du temps n'est actuellement activé pour votre classe.
+            <p class="text-sm text-slate-500 mt-2 max-w-md mx-auto">
+                Votre planning apparaîtra ici lorsque votre classe aura des cours programmés.
             </p>
+
         </div>
 
     @else
 
-        <!-- Carte principale -->
-        <div class="bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden">
+        @php
+            $jours = ['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'];
+            $heures = ['08:00','09:00','10:00','11:00','12:00','13:00','14:00','15:00','16:00','17:00'];
+        @endphp
 
-            <!-- Entête -->
-            <div class="px-6 py-5 border-b border-gray-200 bg-gray-50">
-                <h2 class="text-lg font-semibold text-gray-900">
-                    Planning Hebdomadaire
+        <!-- TABLE CARD -->
+        <div class="bg-white border border-slate-200/60 rounded-3xl shadow-sm overflow-hidden">
+
+            <!-- HEADER TABLE -->
+            <div class="px-6 py-5 border-b border-slate-100 bg-slate-50">
+                <h2 class="text-sm font-semibold text-slate-700">
+                    Planning hebdomadaire
                 </h2>
-                <p class="text-sm text-gray-500 mt-1">
+                <p class="text-xs text-slate-500 mt-1">
                     Organisation des cours de la semaine
                 </p>
             </div>
 
-            <!-- Tableau -->
             <div class="overflow-x-auto">
-                <table class="min-w-full">
-                    <thead>
-                        <tr class="bg-gray-50">
-                            <th class="px-4 py-4 text-center text-xs font-semibold uppercase tracking-wider text-gray-500 border-r border-gray-200 w-28">
+
+                <table class="w-full text-sm">
+
+                    <!-- HEADER -->
+                    <thead class="bg-white border-b text-slate-500">
+                        <tr>
+
+                            <th class="w-28 p-4 border-r text-center font-medium">
                                 Heure
                             </th>
 
-                            @foreach(['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'] as $jour)
-                                <th class="px-4 py-4 text-center text-xs font-semibold uppercase tracking-wider text-gray-500 border-r border-gray-200">
+                            @foreach($jours as $jour)
+                                <th class="p-4 border-r text-center font-medium">
                                     {{ $jour }}
                                 </th>
                             @endforeach
+
                         </tr>
                     </thead>
 
-                    <tbody class="divide-y divide-gray-100">
-
-                        @php
-                            $heures = [
-                                '08:00','09:00','10:00','11:00',
-                                '12:00','13:00','14:00','15:00',
-                                '16:00','17:00'
-                            ];
-                        @endphp
+                    <tbody class="divide-y divide-slate-100">
 
                         @foreach($heures as $heure)
-                        <tr class="hover:bg-gray-50/70 transition">
 
-                            <td class="px-4 py-4 text-center border-r border-gray-100">
-                                <span class="inline-flex items-center justify-center px-3 py-1 text-sm font-medium text-gray-600 bg-gray-100 rounded-lg">
+                            <tr class="hover:bg-slate-50 transition">
+
+                                <!-- HEURE -->
+                                <td class="border-r bg-slate-50 text-center p-3 font-mono text-slate-600">
                                     {{ $heure }}
-                                </span>
-                            </td>
+                                </td>
 
-                            @foreach(['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'] as $jour)
+                                <!-- JOURS -->
+                                @foreach($jours as $jour)
 
-                                @php
-                                    $creneau = $creneaux->first(fn($c) =>
-                                        $c->jour === $jour &&
-                                        $c->heure_debut <= $heure &&
-                                        $c->heure_fin > $heure
-                                    );
-                                @endphp
+                                    @php
+                                        $creneau = $creneaux->first(fn($c) =>
+                                            $c->jour === $jour &&
+                                            $c->heure_debut <= $heure &&
+                                            $c->heure_fin > $heure
+                                        );
+                                    @endphp
 
-                                <td class="p-3 border-r border-gray-100 align-top min-w-[180px]">
+                                    <td class="border-r p-2 align-top min-w-[160px]">
 
-                                    @if($creneau)
+                                        @if($creneau)
 
-                                        <div class="h-full rounded-xl border border-slate-200 bg-slate-50 p-3">
+                                            <!-- SLOT MODERNE -->
+                                            <div class="rounded-2xl bg-blue-50 border border-blue-100 p-3 h-full
+                                                        hover:bg-blue-100 transition">
 
-                                            <div class="flex items-start justify-between">
-                                                <h4 class="text-sm font-semibold text-slate-800 leading-tight">
-                                                    {{ $creneau->matiere->nom ?? 'Non défini' }}
-                                                </h4>
+                                                <p class="font-semibold text-slate-800">
+                                                    {{ $creneau->matiere->nom ?? '—' }}
+                                                </p>
 
-                                                <span class="w-2 h-2 rounded-full bg-emerald-500 mt-1"></span>
-                                            </div>
-
-                                            <div class="mt-3 space-y-1">
-
-                                                <p class="text-xs text-slate-600">
-                                                    <i class="bi bi-door-open mr-1"></i>
+                                                <p class="text-xs text-slate-600 mt-1">
                                                     {{ $creneau->salle->nom ?? 'Salle non assignée' }}
                                                 </p>
 
-                                                <p class="text-xs text-slate-500">
-                                                    <i class="bi bi-clock mr-1"></i>
-                                                    {{ $creneau->heure_debut }}
-                                                    -
-                                                    {{ $creneau->heure_fin }}
-                                                </p>
+                                                <div class="mt-3 flex items-center justify-between">
+
+                                                    <span class="text-xs text-blue-700 font-medium">
+                                                        {{ $creneau->heure_debut }} - {{ $creneau->heure_fin }}
+                                                    </span>
+
+                                                    <span class="w-2 h-2 rounded-full bg-blue-400"></span>
+
+                                                </div>
 
                                             </div>
 
-                                        </div>
+                                        @else
 
-                                    @else
-
-                                        <div class="flex items-center justify-center h-20 rounded-xl border border-dashed border-gray-200">
-                                            <span class="text-xs text-gray-300">
+                                            <div class="h-20 flex items-center justify-center text-slate-300 text-xs">
                                                 Libre
-                                            </span>
-                                        </div>
+                                            </div>
 
-                                    @endif
+                                        @endif
 
-                                </td>
+                                    </td>
 
-                            @endforeach
+                                @endforeach
 
-                        </tr>
+                            </tr>
+
                         @endforeach
 
                     </tbody>
+
                 </table>
+
             </div>
 
         </div>
@@ -169,4 +162,5 @@
     @endif
 
 </div>
+
 @endsection

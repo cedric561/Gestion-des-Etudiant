@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\EmploiDuTemps;
 use App\Models\Cours;
 use App\Models\Classe;
+use App\Models\Professeur;
+use App\Models\Salle;
 use App\Models\Matiere;
 use App\Models\AnneeAcademique;
 use App\Models\Creneau;
@@ -14,14 +16,26 @@ use Illuminate\Http\Request;
 class EmploiDuTempsController extends Controller
 {
     // ====================== LISTE DES CLASSES ======================
-    public function index()
-    {
-        $anneeActive = AnneeAcademique::where('active', true)->first();
-        $classes = Classe::with(['filiere'])
-            ->where('annee_academique_id', $anneeActive?->id)
-            ->get();
+   public function index()
+{
+    $anneeActive = AnneeAcademique::where('active', true)->first();
 
-        return view('admin.emplois.index', compact('classes'));
+    $classes = Classe::with(['filiere', 'anneeAcademique'])
+        ->where('annee_academique_id', $anneeActive?->id)
+        ->get();
+
+    // === FILTRAGE ===
+    $filteredClasses = null;
+
+    if (request('classe_id')) {
+        $filteredClasses = $classes->where('id', request('classe_id'));
+    }
+
+    return view('admin.emplois.index', compact('classes', 'filteredClasses'));
+}
+
+    public function showByClasse1(){
+        return view('admin.emplois.show-by-classe');
     }
 
    public function showByClasse(Classe $classe)
@@ -67,65 +81,146 @@ class EmploiDuTempsController extends Controller
                          ->with('success', 'Couverture créée avec succès !');
     }
 
+
 public function create()
 {
     $anneeActive = AnneeAcademique::where('active', true)->first();
-    $classes = Classe::where('annee_academique_id', $anneeActive?->id)->get();
-    $matieres = Matiere::all();
-    $jours = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
 
-    $emploiId = request('emploi_id');
-    $emploi = $emploiId ? EmploiDuTemps::find($emploiId) : null;
+    $classes   = Classe::where('annee_academique_id', $anneeActive?->id)->get();
+    $matieres  = Matiere::all();
+    $professeurs = Professeur::with('user')->get();   // ← Ajout important
+    $salles    = Salle::all();
+    $jours     = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
 
-    return view('admin.emplois.create', compact('classes', 'matieres', 'jours', 'emploi'));
+    $emploiId  = request('emploi_id');
+    $emploi    = $emploiId ? EmploiDuTemps::find($emploiId) : null;
+
+    return view('admin.emplois.create', compact(
+        'classes', 'matieres', 'professeurs', 'salles', 'jours', 'emploi'
+    ));
 }
+// public function store(Request $request)
+// {
+//     $request->validate([
+//         'classe_id'     => 'required|exists:classes,id',
+//         'matiere_id'    => 'required|exists:matieres,id',
+//         'salle_id'      => 'required|exists:salles,id',
+//         'jour'          => 'required|in:Lundi,Mardi,Mercredi,Jeudi,Vendredi,Samedi',
+//         'heure_debut'   => 'required|date_format:H:i',
+//         'heure_fin'     => 'required|date_format:H:i|after:heure_debut',
+//         'emploi_id'     => 'nullable|exists:emplois_du_temps,id',
+//     ]);
+
+//     $anneeActive = AnneeAcademique::where('active', true)->first();
+
+//     // Récupérer la bonne couverture (emploi du temps)
+//     if ($request->filled('emploi_id')) {
+//         $emploi = EmploiDuTemps::findOrFail($request->emploi_id);
+//     } else {
+//         $emploi = EmploiDuTemps::where('classe_id', $request->classe_id)
+//                                ->where('annee_academique_id', $anneeActive?->id)
+//                                ->latest()
+//                                ->first();
+//     }
+
+//     if (!$emploi) {
+//         return back()->withErrors(['error' => 'Aucune couverture trouvée pour cette classe.']);
+//     }
+
+//     // Récupérer le cours pour avoir le professeur
+//     $cours = Cours::where('classe_id', $request->classe_id)
+//                   ->where('matiere_id', $request->matiere_id)
+//                   ->where('annee_academique_id', $anneeActive?->id)
+//                   ->first();
+
+//     if (!$cours) {
+//         return back()->withErrors(['error' => 'Aucun cours trouvé pour cette matière dans cette classe.']);
+//     }
+
+//     // Création du créneau avec la salle
+//     Creneau::create([
+//         'emploi_du_temps_id' => $emploi->id,
+//         'matiere_id'         => $request->matiere_id,
+//         'salle_id'           => $request->salle_id,           // ← Ajout important
+//         'professeur_id'      => $cours->professeur_id,
+//         'jour'               => $request->jour,
+//         'heure_debut'        => $request->heure_debut,
+//         'heure_fin'          => $request->heure_fin,
+//     ]);
+//     dd([
+//         'creneau_cree'       => $creneau->toArray(),
+//         'salle_id_saisi'     => $request->salle_id,
+//         'salle_trouvee'      => $creneau->salle ? $creneau->salle->nom : 'NULL',
+//         'emploi_id'          => $request->emploi_id,
+//     ]);
+
+//     return redirect()->route('admin.emplois.timetable', $emploi->id)
+//                      ->with('success', 'Créneau ajouté avec succès.');
+
+
+// public function store(Request $request)
+// {
+//     $request->validate([
+//         'emploi_id'      => 'required|exists:emplois_du_temps,id',
+//         'matiere_id'     => 'required|exists:matieres,id',
+//         'professeur_id'  => 'required|exists:professeurs,id',   // ← Nouveau
+//         'salle_id'       => 'required|exists:salles,id',
+//         'jour'           => 'required|in:Lundi,Mardi,Mercredi,Jeudi,Vendredi,Samedi',
+//         'heure_debut'    => 'required|date_format:H:i',
+//         'heure_fin'      => 'required|date_format:H:i|after:heure_debut',
+//     ]);
+
+//     $emploi = EmploiDuTemps::findOrFail($request->emploi_id);
+
+//     Creneau::create([
+//         'emploi_du_temps_id' => $emploi->id,
+//         'matiere_id'         => $request->matiere_id,
+//         'professeur_id'      => $request->professeur_id,        // ← Utilisé directement
+//         'salle_id'           => $request->salle_id,
+//         'jour'               => $request->jour,
+//         'heure_debut'        => $request->heure_debut,
+//         'heure_fin'          => $request->heure_fin,
+//     ]);
+
+//     return redirect()->route('admin.emplois.timetable', $emploi->id)
+//                      ->with('success', 'Créneau ajouté avec succès !');
+// }
 
 public function store(Request $request)
 {
-    $request->validate([
-        'classe_id'     => 'required|exists:classes,id',
-        'matiere_id'    => 'required|exists:matieres,id',
-        'jour'          => 'required|in:Lundi,Mardi,Mercredi,Jeudi,Vendredi,Samedi',
-        'heure_debut'   => 'required|date_format:H:i',
-        'heure_fin'     => 'required|date_format:H:i|after:heure_debut',
-        'emploi_id'     => 'nullable|exists:emplois_du_temps,id',
-    ]);
+      // ← Décommente cette ligne si tu veux tester
 
-    $anneeActive = AnneeAcademique::where('active', true)->first();
+    try {
+        $request->validate([
+            'emploi_id'      => 'required|exists:emplois_du_temps,id',
+            'matiere_id'     => 'required|exists:matieres,id',
+            'professeur_id'  => 'required|exists:professeurs,id',
+            'salle_id'       => 'required|exists:salles,id',
+            'jour'           => 'required|in:Lundi,Mardi,Mercredi,Jeudi,Vendredi,Samedi',
+            'heure_debut'    => 'required|date_format:H:i',
+            'heure_fin'      => 'required|date_format:H:i|after:heure_debut',
+        ]);
 
-    // Récupérer la bonne couverture
-    if ($request->filled('emploi_id')) {
         $emploi = EmploiDuTemps::findOrFail($request->emploi_id);
-    } else {
-        $emploi = EmploiDuTemps::where('classe_id', $request->classe_id)->latest()->first();
+
+        Creneau::create([
+            'emploi_du_temps_id' => $emploi->id,
+            'matiere_id'         => $request->matiere_id,
+            'professeur_id'      => $request->professeur_id,
+            'salle_id'           => $request->salle_id,
+            'jour'               => $request->jour,
+            'heure_debut'        => $request->heure_debut,
+            'heure_fin'          => $request->heure_fin,
+        ]);
+
+        return redirect()->route('admin.emplois.timetable', $emploi->id)
+                         ->with('success', '✅ Créneau ajouté avec succès !');
+
+    } catch (\Exception $e) {
+        return back()->with('error', '❌ Erreur : ' . $e->getMessage());
     }
-
-    if (!$emploi) {
-        return back()->withErrors(['error' => 'Aucune couverture trouvée pour cette classe.']);
-    }
-
-    // === RÉCUPÉRER LE PROFESSEUR VIA LE COURS ===
-    $cours = Cours::where('classe_id', $request->classe_id)
-                  ->where('matiere_id', $request->matiere_id)
-                  ->where('annee_academique_id', $anneeActive?->id)
-                  ->first();
-
-    if (!$cours) {
-        return back()->withErrors(['error' => 'Aucun cours trouvé pour cette matière dans cette classe. Créez d’abord le cours.']);
-    }
-
-    Creneau::create([
-        'emploi_du_temps_id' => $emploi->id,
-        'matiere_id'         => $request->matiere_id,
-        'professeur_id'      => $cours->professeur_id,   // ← Important
-        'jour'               => $request->jour,
-        'heure_debut'        => $request->heure_debut,
-        'heure_fin'          => $request->heure_fin,
-    ]);
-
-    return redirect()->route('admin.emplois.timetable', $emploi->id)
-                     ->with('success', 'Créneau ajouté avec succès.');
 }
+
 
 // ====================== AFFICHAGE DU TIMETABLE (GRILLE) ======================
 public function timetable(EmploiDuTemps $emploi)
