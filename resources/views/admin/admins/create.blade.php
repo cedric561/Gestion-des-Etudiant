@@ -9,7 +9,7 @@
     <!-- CARD -->
     <div class="bg-white rounded-3xl shadow-xl border border-gray-100 overflow-hidden">
 
-        <!-- HEADER -->
+        
         <div class="px-8 py-6 border-b border-gray-100 bg-gradient-to-r from-indigo-50 to-white">
 
             <h2 class="text-2xl font-bold text-gray-800">
