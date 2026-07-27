@@ -6,7 +6,7 @@
 
 <div class="w-full px-6 py-10 space-y-10">
 
-    <!-- HEADER FULL WIDTH -->
+    <!-- HEADER -->
     <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
 
         <div>
@@ -30,7 +30,8 @@
                   border border-slate-300 text-slate-700
                   hover:bg-slate-100 transition">
 
-            ← Retour
+            <i class="fas fa-arrow-left"></i>
+            Retour
 
         </a>
 
@@ -57,7 +58,7 @@
 
     @else
 
-        <!-- LIST FULL WIDTH -->
+        <!-- LIST -->
         <div class="bg-white border border-slate-200 overflow-hidden">
 
             <!-- HEADER TABLE -->
@@ -73,22 +74,22 @@
 
             </div>
 
-            <!-- LIST -->
+            <!-- ROWS -->
             <div class="divide-y divide-slate-200">
 
                 @foreach($notes->sortByDesc('note') as $note)
 
                 @php
                     $valeur = $note->note;
-                    $pass   = $valeur !== null && $valeur >= 10;
+                    $pass = $valeur !== null && $valeur >= 10;
                 @endphp
 
-                <div class="px-6 py-5 flex items-center gap-10 hover:bg-slate-50 transition">
+                <div class="px-6 py-5 flex items-center gap-8 hover:bg-slate-50 transition">
 
                     <!-- ETUDIANT -->
                     <div class="flex items-center gap-4 min-w-[280px]">
 
-                        <div class="w-10 h-10 bg-blue-600 text-white flex items-center justify-center font-bold">
+                        <div class="w-10 h-10 bg-blue-600 text-white flex items-center justify-center font-bold rounded-xl">
                             {{ strtoupper(substr($note->etudiant->user->name ?? 'E', 0, 1)) }}
                         </div>
 
@@ -96,6 +97,7 @@
                             <p class="font-semibold text-slate-900">
                                 {{ $note->etudiant->user->name ?? 'Étudiant' }}
                             </p>
+
                             <p class="text-xs text-slate-500 font-mono">
                                 {{ $note->etudiant->matricule ?? '—' }}
                             </p>
@@ -105,9 +107,11 @@
 
                     <!-- TYPE -->
                     <div class="min-w-[140px]">
-                        <span class="px-3 py-1 border border-slate-300 text-xs text-slate-600">
+
+                        <span class="px-3 py-1 border border-slate-300 rounded-lg text-xs text-slate-600">
                             {{ $note->type ?? $evaluation->type ?? 'Évaluation' }}
                         </span>
+
                     </div>
 
                     <!-- NOTE -->
@@ -117,31 +121,80 @@
 
                             <div class="flex flex-col items-center gap-1">
 
-                                <span class="px-4 py-1  text-sm font-bold
-                                    {{ $pass ? ' text-green-700 ' : ' text-red-600 ' }}">
+                                <span class="text-sm font-bold
+                                    {{ $pass ? 'text-green-700' : 'text-red-600' }}">
                                     {{ number_format($valeur, 2) }}/20
                                 </span>
 
-                                <div class="w-28 h-1 bg-slate-200">
+                                <div class="w-28 h-1 bg-slate-200 rounded-full overflow-hidden">
+
                                     <div class="h-full {{ $pass ? 'bg-green-600' : 'bg-red-600' }}"
-                                         style="width: {{ min(100, ($valeur / 20) * 100) }}%"></div>
+                                         style="width: {{ min(100, ($valeur / 20) * 100) }}%">
+                                    </div>
+
                                 </div>
 
                             </div>
 
                         @else
+
                             <span class="text-slate-300">—</span>
+
                         @endif
 
                     </div>
 
                     <!-- COMMENTAIRE -->
                     <div class="flex-1 text-sm text-slate-600">
+
                         @if($note->commentaire)
-                            <span>{{ $note->commentaire }}</span>
+                            {{ $note->commentaire }}
                         @else
                             <span class="text-slate-400">Aucun commentaire</span>
                         @endif
+
+                    </div>
+
+                    <!-- ACTIONS -->
+                    <div class="flex items-center gap-2 shrink-0">
+
+                        <a href="{{ route('professeur.notes.edit', $note) }}"
+                           class="inline-flex items-center gap-2 px-4 py-2
+                                  rounded-xl border border-slate-200
+                                  bg-slate-50 text-slate-700
+                                  hover:bg-slate-100 transition">
+
+                            <i class="fas fa-pen"></i>
+
+                            <span class="hidden xl:inline">
+                                Modifier
+                            </span>
+
+                        </a>
+
+                        <form action="{{ route('professeur.notes.destroy', $note) }}"
+                              method="POST"
+                              onsubmit="return confirm('Supprimer cette note ?')">
+
+                            @csrf
+                            @method('DELETE')
+
+                            <button type="submit"
+                                    class="inline-flex items-center gap-2 px-4 py-2
+                                           rounded-xl border border-red-200
+                                           bg-red-50 text-red-600
+                                           hover:bg-red-100 transition">
+
+                                <i class="fas fa-trash"></i>
+
+                                <span class="hidden xl:inline">
+                                    Supprimer
+                                </span>
+
+                            </button>
+
+                        </form>
+
                     </div>
 
                 </div>

@@ -18,7 +18,7 @@
         </p>
     </div>
 
-    <form method="POST" action="{{ route('professeur.notes.store-for-evaluation', $evaluation) }}">
+<form method="POST" action="{{ route('professeur.notes.store-for-evaluation', $evaluation) }}">
     @csrf
 
     <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-8 max-w-2xl mx-auto">

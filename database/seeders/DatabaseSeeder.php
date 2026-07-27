@@ -24,7 +24,7 @@ class DatabaseSeeder extends Seeder
 
        $classes = collect();
 
-        for ($i = 0; $i < 8; $i++) {
+        for ($i = 0; $i < 15; $i++) {
             $classes->push(
                 Classe::factory()->create([
                     'annee_academique_id' => $annee->id,
@@ -34,7 +34,7 @@ class DatabaseSeeder extends Seeder
         }
 
 
-        $professeurs = User::factory(12)->create(['role' => 'professeur']);
+        $professeurs = User::factory(50)->create(['role' => 'professeur']);
         foreach ($professeurs as $user) {
             Professeur::create([
                 'user_id' => $user->id,
@@ -42,7 +42,7 @@ class DatabaseSeeder extends Seeder
             ]);
         }
 
-        $etudiants = User::factory(60)->create(['role' => 'etudiant']);
+        $etudiants = User::factory(100)->create(['role' => 'etudiant']);
         foreach ($etudiants as $user) {
             Etudiant::create([
                 'user_id'              => $user->id,
@@ -53,7 +53,7 @@ class DatabaseSeeder extends Seeder
             ]);
         }
 
-        Matiere::factory(15)->create();
+        Matiere::factory(55)->create();
 
     }
 }

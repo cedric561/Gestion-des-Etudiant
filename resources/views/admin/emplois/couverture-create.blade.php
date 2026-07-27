@@ -43,32 +43,14 @@
                 <!-- Titre -->
                 <div>
                     <label class="block text-sm font-medium text-slate-700 mb-2">
-                        Titre de l'emploi du temps *
+                        Date *
                     </label>
 
-                    <input type="text"
-                           name="titre"
-                           required
-                           value="{{ old('titre') }}"
-                           placeholder="Semaine 1 - Janvier 2026"
-                           class="w-full border border-slate-200 rounded-lg px-4 py-3
-                                  focus:border-[#243f73] focus:ring-1 focus:ring-[#243f73]
-                                  transition-all duration-200">
+                    <input type="date" name="date" required
+                           class="w-full border border-gray-300 rounded-xl px-5 py-3 focus:ring-4 focus:ring-blue-100">
                 </div>
 
-                <!-- Description -->
-                <div>
-                    <label class="block text-sm font-medium text-slate-700 mb-2">
-                        Description
-                    </label>
 
-                    <textarea name="description"
-                              rows="4"
-                              placeholder="Emploi du temps officiel de la semaine..."
-                              class="w-full border border-slate-200 rounded-lg px-4 py-3
-                                     focus:border-[#243f73] focus:ring-1 focus:ring-[#243f73]
-                                     transition-all duration-200">{{ old('description') }}</textarea>
-                </div>
 
             </div>
 

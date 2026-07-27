@@ -3,9 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MonEcole - Connexion</title>
+    <title>E-School - Connexion</title>
 
-    <script src="https://cdn.tailwindcss.com"></script>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -35,7 +36,7 @@
 
             <div>
                 <h1 class="font-playfair text-3xl font-bold">
-                    Mon<span class="text-yellow-400">Ecole</span>
+                    E-<span class="text-yellow-400">School</span>
                 </h1>
                 <p class="text-sm text-white/60">Plateforme académique</p>
             </div>
@@ -59,7 +60,7 @@
         </div>
 
         <p class="text-xs text-white/40">
-            © 2026 MonEcole - Tous droits réservés
+            © 2026 E-School - Tous droits réservés
         </p>
     </div>
 
@@ -70,7 +71,7 @@
 
             <!-- header -->
             <div class="mb-10">
-                <h2 class="text-3xl font-bold text-gray-900">Bienvenue </h2>
+                <h2 class="text-3xl font-bold text-gray-900">Bienvenue</h2>
                 <p class="text-gray-500 mt-2">
                     Connectez-vous à votre espace
                 </p>

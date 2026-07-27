@@ -1,139 +1,171 @@
 @extends('layouts.professeur')
 
-@section('title', 'Modifier la Note - EduGest')
+@section('title', 'Modifier la Note')
 
 @section('prof-content')
 
-<div class="max-w-2xl mx-auto px-4 py-10">
+<div class="max-w-3xl mx-auto px-6 py-8">
 
-    <!-- HEADER -->
+    {{-- HEADER --}}
     <div class="mb-8">
-        <div class="flex items-center gap-3 mb-2">
-            <div class="w-10 h-10 bg-blue-100 text-blue-600 rounded-2xl flex items-center justify-center">
-                <i class="fas fa-edit text-xl"></i>
+
+        <div class="flex items-center gap-4">
+
+            <div class="w-12 h-12 rounded-2xl bg-slate-100 flex items-center justify-center">
+                <i class="fas fa-pen text-[#243f73]"></i>
             </div>
+
             <div>
-                <h2 class="text-2xl font-semibold text-gray-800">Modifier la Note</h2>
-                <p class="text-gray-500 text-sm">Mise à jour de l’évaluation de l’étudiant</p>
+
+                <h1 class="text-3xl font-bold text-slate-900">
+                    Modifier la Note
+                </h1>
+
+                <p class="mt-1 text-slate-500">
+                    {{ $note->evaluation->titre }}
+                </p>
+
             </div>
+
         </div>
+
     </div>
 
-    <div class="bg-white border border-gray-100 rounded-3xl shadow-sm overflow-hidden">
+    {{-- CARD --}}
+    <div class="bg-white border border-slate-200 rounded-3xl shadow-sm p-8">
 
-        <form method="POST" action="{{ route('professeur.notes.update', $note) }}" class="p-8">
+        <form method="POST"
+              action="{{ route('professeur.notes.update', $note) }}">
+
             @csrf
             @method('PUT')
 
             <div class="space-y-6">
 
-                <!-- Cours -->
+                {{-- ETUDIANT --}}
                 <div>
-                    <label class="block text-sm font-semibold text-gray-700 mb-2">Cours *</label>
-                    <div class="relative">
-                        <select name="cours_id"
-                            class="w-full bg-white border border-gray-200 text-gray-700 rounded-2xl px-5 py-3.5
-                                   focus:border-blue-500 focus:ring-4 focus:ring-blue-100/50
-                                   hover:border-gray-300 transition-all appearance-none cursor-pointer"
-                            required>
-                            @foreach($cours as $c)
-                                <option value="{{ $c->id }}"
-                                    {{ old('cours_id', $note->cours_id) == $c->id ? 'selected' : '' }}>
-                                    {{ $c->matiere->nom }} — {{ $c->classe->nom }}
-                                </option>
-                            @endforeach
-                        </select>
-                        <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-5 text-gray-400">
-                            <i class="fas fa-chevron-down text-sm"></i>
-                        </div>
-                    </div>
-                </div>
 
-                <!-- Étudiant -->
-                <div>
-                    <label class="block text-sm font-semibold text-gray-700 mb-2">Étudiant *</label>
-                    <div class="relative">
-                        <select name="etudiant_id"
-                            class="w-full bg-white border border-gray-200 text-gray-700 rounded-2xl px-5 py-3.5
-                                   focus:border-blue-500 focus:ring-4 focus:ring-blue-100/50
-                                   hover:border-gray-300 transition-all appearance-none cursor-pointer"
-                            required>
-                            @foreach($note->cours->classe->etudiants as $etudiant)
-                                <option value="{{ $etudiant->id }}"
-                                    {{ old('etudiant_id', $note->etudiant_id) == $etudiant->id ? 'selected' : '' }}>
-                                    {{ $etudiant->user->name }}
-                                    <span class="text-gray-400 text-sm">({{ $etudiant->matricule }})</span>
-                                </option>
-                            @endforeach
-                        </select>
-                        <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-5 text-gray-400">
-                            <i class="fas fa-chevron-down text-sm"></i>
-                        </div>
-                    </div>
-                </div>
+                    <label class="block text-sm font-medium text-slate-700 mb-2">
+                        Étudiant
+                    </label>
 
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <select name="etudiant_id"
+                            class="w-full h-12 px-4 rounded-2xl border border-slate-200
+                                   text-slate-700 bg-white
+                                   focus:border-[#243f73]
+                                   focus:ring-1 focus:ring-[#243f73]
+                                   transition">
 
-                    <!-- Type de note -->
-                    <div>
-                        <label class="block text-sm font-semibold text-gray-700 mb-2">Type de note *</label>
-                        <input type="text" name="type"
-                               value="{{ old('type', $note->type) }}"
-                               placeholder="Ex: Devoir 1, Examen..."
-                               class="w-full border border-gray-200 rounded-2xl px-5 py-3.5 focus:border-blue-500 focus:ring-4 focus:ring-blue-100/50 transition-all"
-                               required>
-                    </div>
+                        @foreach($note->evaluation->cours->classe->etudiants as $etudiant)
 
-                    <!-- Note -->
-                    <div>
-                        <label class="block text-sm font-semibold text-gray-700 mb-2">Note /20 *</label>
-                        <input type="number" step="0.25" min="0" max="20" name="note"
-                               value="{{ old('note', $note->note) }}"
-                               class="w-full border border-gray-200 rounded-2xl px-5 py-3.5 focus:border-blue-500 focus:ring-4 focus:ring-blue-100/50 transition-all"
-                               required>
-                    </div>
+                            <option value="{{ $etudiant->id }}"
+                                {{ old('etudiant_id', $note->etudiant_id) == $etudiant->id ? 'selected' : '' }}>
 
-                </div>
+                                {{ $etudiant->user->name }}
+                                ({{ $etudiant->matricule }})
 
-                <!-- Semestre -->
-                <div>
-                    <label class="block text-sm font-semibold text-gray-700 mb-2">Semestre *</label>
-                    <div class="relative">
-                        <select name="semestre"
-                            class="w-full bg-white border border-gray-200 text-gray-700 rounded-2xl px-5 py-3.5
-                                   focus:border-blue-500 focus:ring-4 focus:ring-blue-100/50
-                                   hover:border-gray-300 transition-all appearance-none cursor-pointer"
-                            required>
-                            <option value="Semestre 1" {{ old('semestre', $note->semestre) == 'Semestre 1' ? 'selected' : '' }}>
-                                Semestre 1
                             </option>
-                            <option value="Semestre 2" {{ old('semestre', $note->semestre) == 'Semestre 2' ? 'selected' : '' }}>
-                                Semestre 2
-                            </option>
-                        </select>
-                        <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-5 text-gray-400">
-                            <i class="fas fa-chevron-down text-sm"></i>
-                        </div>
-                    </div>
+
+                        @endforeach
+
+                    </select>
+
+                    @error('etudiant_id')
+                        <p class="text-red-600 text-sm mt-2">
+                            {{ $message }}
+                        </p>
+                    @enderror
+
+                </div>
+
+                {{-- NOTE --}}
+                <div>
+
+                    <label class="block text-sm font-medium text-slate-700 mb-2">
+                        Note /20
+                    </label>
+
+                    <input type="number"
+                           step="0.25"
+                           min="0"
+                           max="20"
+                           name="note"
+                           value="{{ old('note', $note->note) }}"
+                           required
+                           class="w-full h-12 px-4 rounded-2xl border border-slate-200
+                                  text-slate-700
+                                  focus:border-[#243f73]
+                                  focus:ring-1 focus:ring-[#243f73]
+                                  transition">
+
+                    @error('note')
+                        <p class="text-red-600 text-sm mt-2">
+                            {{ $message }}
+                        </p>
+                    @enderror
+
+                </div>
+
+                {{-- COMMENTAIRE --}}
+                <div>
+
+                    <label class="block text-sm font-medium text-slate-700 mb-2">
+                        Commentaire
+                    </label>
+
+                    <textarea
+                        name="commentaire"
+                        rows="4"
+                        class="w-full rounded-2xl border border-slate-200
+                               px-4 py-3 text-slate-700
+                               focus:border-[#243f73]
+                               focus:ring-1 focus:ring-[#243f73]
+                               transition"
+                        placeholder="Ajouter un commentaire...">{{ old('commentaire', $note->commentaire) }}</textarea>
+
+                    @error('commentaire')
+                        <p class="text-red-600 text-sm mt-2">
+                            {{ $message }}
+                        </p>
+                    @enderror
+
                 </div>
 
             </div>
 
-            <!-- Boutons -->
-            <div class="flex flex-col sm:flex-row gap-4 mt-10">
+            {{-- ACTIONS --}}
+            <div class="flex flex-col sm:flex-row gap-4 mt-8">
+
                 <button type="submit"
-                    class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-4 rounded-2xl transition-all shadow-sm">
-                    Enregistrer les modifications
+                        class="flex-1 h-12
+                               bg-[#243f73]
+                               hover:bg-[#1d335d]
+                               text-white font-medium
+                               rounded-2xl
+                               shadow-sm
+                               transition">
+
+                    <i class="fas fa-save mr-2"></i>
+                    Enregistrer
+
                 </button>
 
-                <a href="{{ route('professeur.notes.index') }}"
-                    class="flex-1 text-center border border-gray-300 hover:bg-gray-50 text-gray-700 font-semibold py-4 rounded-2xl transition-all">
+                <a href="{{ url()->previous() }}"
+                   class="flex-1 h-12 flex items-center justify-center
+                          rounded-2xl border border-slate-200
+                          bg-slate-50 text-slate-700 font-medium
+                          hover:bg-slate-100 transition">
+
                     Annuler
+
                 </a>
+
             </div>
 
         </form>
+
     </div>
+
 </div>
 
 @endsection

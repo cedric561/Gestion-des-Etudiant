@@ -33,6 +33,36 @@ class DashboardController extends Controller
         ->take(5)
         ->get();
 
-    return view('admin.dashboard', compact('stats', 'derniers_etudiants'));
+
+
+        // Récupère l'année académique active
+$anneeActive = $stats['annee_active'];
+
+// Détermine la période de l'année académique (ex: Sept 2026 → Août 2027)
+$debutAnnee = $anneeActive?->date_debut
+    ? \Carbon\Carbon::parse($anneeActive->date_debut)
+    : now()->startOfYear();
+
+// Génère les 7 derniers mois (ou adapte selon ta logique d'année scolaire)
+$mois = collect();
+$periode = \Carbon\CarbonPeriod::create($debutAnnee->copy()->startOfMonth(), '1 month', $debutAnnee->copy()->addMonths(6));
+
+foreach ($periode as $date) {
+    $count = \App\Models\Etudiant::whereYear('created_at', $date->year)
+                ->whereMonth('created_at', $date->month)
+                ->count();
+
+    $mois->push([
+        'label' => ucfirst($date->translatedFormat('M')), // "Sept", "Oct"...
+        'count' => $count,
+    ]);
+}
+
+$evolutionInscriptions = [
+    'labels' => $mois->pluck('label'),
+    'data'   => $mois->pluck('count'),
+];
+
+    return view('admin.dashboard', compact('stats', 'derniers_etudiants','evolutionInscriptions'));
 }
 }

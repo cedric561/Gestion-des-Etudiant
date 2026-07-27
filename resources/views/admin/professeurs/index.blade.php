@@ -1,117 +1,121 @@
 @extends('layouts.admin')
 
-@section('title', 'Gestion des Professeurs - MonEcole')
+@section('title', 'Gestion des Professeurs - E-School')
 
 @section('admin-content')
 <div class="max-w-7xl mx-auto px-4 py-5">
 
-    {{-- Header --}}
-    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
 
-        <div>
-            <h1 class="text-2xl font-bold text-gray-800">
-                Gestion des Professeurs
-            </h1>
 
-            <p class="text-sm text-gray-500 mt-1">
-                Gérez les enseignants et leurs spécialités
-            </p>
-        </div>
+        <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-6 mb-8">
 
-        <div class="flex flex-col sm:flex-row gap-3 w-full lg:w-auto">
+            <!-- Titre -->
+            <div class="min-w-0">
+                <h1 class="text-3xl font-bold text-slate-900 tracking-tight">
+                    Gestion des Professeurs
+                </h1>
 
-            {{-- Select spécialité --}}
-<div class="relative w-full sm:w-80" x-data="{ open: false }">
+                <p class="mt-1 text-sm text-slate-500">
+                    Gérez les enseignants, leurs spécialités et leurs informations.
+                </p>
+            </div>
 
-    {{-- Bouton principal --}}
-    <button
-        type="button"
-        @click="open = !open"
-        class="w-full h-14 px-6 bg-white border-4 border-blue-100 rounded-2xl
-               flex items-center justify-between
-               text-gray-700 font-medium shadow-sm
-               hover:border-blue-200 transition">
+            <!-- Actions -->
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full xl:w-auto">
 
-        <span class="truncate">
-            {{ request('specialite') ?? 'Toutes les spécialités' }}
-        </span>
+                <!-- Filtre spécialité -->
+                <div class="relative w-full sm:w-72">
 
-        <i class="fas fa-chevron-up text-blue-500 transition duration-200"
-           :class="open ? '' : 'rotate-180'"></i>
+                    <button
+                        type="button"
+                        id="specialiteBtn"
+                        class="w-full h-12 px-4 bg-white border border-slate-200 rounded-xl
+                            flex items-center justify-between
+                            text-sm font-medium text-slate-700
+                            shadow-sm hover:border-blue-300
+                            focus:ring-4 focus:ring-blue-100
+                            transition">
 
-    </button>
+                        <span class="truncate">
+                            {{ request('specialite') ?? 'Toutes les spécialités' }}
+                        </span>
 
-    {{-- Overlay --}}
-    <div
-        x-show="open"
-        x-transition.opacity
-        class="fixed inset-0 z-40"
-        @click="open = false">
-    </div>
+                        <i id="specialiteIcon"
+                        class="fas fa-chevron-down text-slate-400 text-xs transition-transform duration-300">
+                        </i>
 
-    {{-- Menu déroulant --}}
-    <div
-        x-show="open"
-        x-transition
-        class="absolute z-50 mt-3 w-full bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden">
+                    </button>
 
-        {{-- Toutes les spécialités --}}
-        <a href="{{ route('admin.professeurs.index') }}"
-           class="flex items-center gap-3 px-5 py-4 border-b border-gray-100
-                  text-gray-700 hover:bg-blue-50 transition">
+                    <!-- Dropdown -->
+                    <div
+                        id="specialiteMenu"
+                        class="hidden absolute top-full left-0 mt-2 w-full z-50
+                            bg-white rounded-xl border border-slate-200
+                            shadow-xl overflow-hidden">
 
-            <i class="fas fa-layer-group text-gray-600"></i>
+                        <a href="{{ route('admin.professeurs.index') }}"
+                        class="flex items-center gap-3 px-4 py-3 text-sm
+                                border-b border-slate-100
+                                text-slate-700 hover:bg-blue-50 transition">
 
-            <span>Toutes les spécialités</span>
-        </a>
+                            <i class="fas fa-layer-group text-slate-400"></i>
+                            <span>Toutes les spécialités</span>
 
-        {{-- Liste scrollable --}}
-        <div class="max-h-72 overflow-y-auto">
+                        </a>
 
-            @foreach($specialites as $specialite)
+                        <div class="max-h-64 overflow-y-auto">
 
-                <a href="{{ route('admin.professeurs.index', ['specialite' => $specialite]) }}"
-                   class="flex items-center gap-3 px-5 py-4 transition
-                          {{ request('specialite') == $specialite
-                              ? 'bg-blue-50 text-blue-600 font-semibold'
-                              : 'text-gray-700 hover:bg-gray-50' }}">
+                            @foreach($specialites as $specialite)
 
-                    <span class="w-3 h-3 rounded-full bg-blue-500 flex-shrink-0"></span>
+                                <a href="{{ route('admin.professeurs.index', ['specialite' => $specialite]) }}"
+                                class="flex items-center gap-3 px-4 py-3 text-sm transition
+                                        {{ request('specialite') == $specialite
+                                            ? 'bg-blue-50 text-blue-600 font-semibold'
+                                            : 'text-slate-700 hover:bg-slate-50' }}">
 
-                    <span class="leading-6">
-                        {{ $specialite }}
-                    </span>
+                                    <span class="w-2.5 h-2.5 rounded-full bg-blue-500 flex-shrink-0"></span>
+
+                                    <span class="truncate">
+                                        {{ $specialite }}
+                                    </span>
+
+                                </a>
+
+                            @endforeach
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- Import CSV -->
+                <a href="{{ route('admin.professeurs.importForm') }}"
+                class="h-12 px-5 bg-emerald-600 hover:bg-emerald-700
+                        text-white rounded-xl
+                        flex items-center justify-center gap-2
+                        text-sm font-medium shadow-sm transition whitespace-nowrap">
+
+                    <i class="fas fa-file-import"></i>
+                    Importer CSV
 
                 </a>
 
-            @endforeach
+                <!-- Nouveau professeur -->
+                <a href="{{ route('admin.professeurs.create') }}"
+                class="h-12 px-5 bg-blue-600 hover:bg-blue-700
+                        text-white rounded-xl
+                        flex items-center justify-center gap-2
+                        text-sm font-medium shadow-sm transition whitespace-nowrap">
+
+                    <i class="fas fa-plus text-xs"></i>
+                    Nouveau Professeur
+
+                </a>
+
+            </div>
 
         </div>
-
-    </div>
-
-</div>
-            <div >
-            <a href="{{ route('admin.professeurs.importForm') }}"
-                class="bg-green-600 hover:bg-green-700 text-white px-2 py-3 rounded-xl flex items-center gap-4">
-                <i class="fas fa-file-import"></i> Importer CSV
-            </a>
-          </div>
-
-            {{-- Button --}}
-            <a href="{{ route('admin.professeurs.create') }}"
-               class="h-11 px-5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl
-                      flex items-center justify-center gap-2 text-sm font-medium
-                      transition shadow-sm whitespace-nowrap">
-
-                <i class="fas fa-plus text-xs"></i>
-                Nouveau Professeur
-
-            </a>
-
-        </div>
-
-    </div>
 
     {{-- Success --}}
     @if(session('success'))
@@ -285,6 +289,33 @@
     </div>
 
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    const btn = document.getElementById('specialiteBtn');
+    const menu = document.getElementById('specialiteMenu');
+    const icon = document.getElementById('specialiteIcon');
+
+    btn.addEventListener('click', function (e) {
+        e.stopPropagation();
+
+        menu.classList.toggle('hidden');
+
+        icon.classList.toggle('rotate-180');
+    });
+
+    document.addEventListener('click', function () {
+        menu.classList.add('hidden');
+        icon.classList.remove('rotate-180');
+    });
+
+    menu.addEventListener('click', function (e) {
+        e.stopPropagation();
+    });
+
+});
+</script>
 
 <script src="https://unpkg.com/alpinejs" defer></script>
 @endsection

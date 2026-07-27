@@ -5,133 +5,131 @@
 @section('admin-content')
 <div class="max-w-7xl mx-auto px-4 py-5">
 
-    {{-- HEADER --}}
-    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
+        {{-- HEADER --}}
+<div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-6 mb-8">
 
-        <div>
-            <h1 class="text-2xl font-bold text-gray-800">
-                Gestion des Cours
-            </h1>
+    {{-- TITRE --}}
+    <div>
+        <h1 class="text-3xl font-bold text-slate-900 tracking-tight">
+            Gestion des Cours
+        </h1>
 
-            <p class="text-sm text-gray-500 mt-1">
-                Gérez les cours et les affectations des professeurs
-            </p>
-        </div>
+        <p class="mt-1 text-sm text-slate-500">
+            Gérez les cours et les affectations des professeurs
+        </p>
+    </div>
 
-        <div class="flex flex-col sm:flex-row gap-3 w-full lg:w-auto">
+    {{-- ACTIONS --}}
+    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full xl:w-auto">
 
-            {{-- FILTRE --}}
-            <div class="relative w-full sm:w-72"
-                 x-data="{ open: false }">
+        {{-- FILTRE PROFESSEUR --}}
+        <div class="relative w-full sm:w-80">
 
-                {{-- BUTTON --}}
-                <button type="button"
-                        @click="open = !open"
-                        class="w-full h-11 px-4 bg-white border border-gray-200
-                               rounded-xl flex items-center justify-between
-                               hover:border-blue-400 focus:ring-4
-                               focus:ring-blue-100 transition">
+            <button
+                type="button"
+                id="professeurBtn"
+                class="w-full h-12 px-4 bg-white border border-slate-200 rounded-xl
+                       flex items-center justify-between
+                       text-sm font-medium text-slate-700
+                       shadow-sm hover:border-blue-300
+                       focus:ring-4 focus:ring-blue-100
+                       transition">
 
-                    <span class="truncate text-sm font-medium text-gray-700">
+                <span class="truncate">
 
-                        @if(request('professeur_id'))
+                    @if(request('professeur_id'))
 
-                            @php
-                                $selectedProf = $professeurs->firstWhere('id', request('professeur_id'));
-                            @endphp
+                        @php
+                            $selectedProf = $professeurs->firstWhere('id', request('professeur_id'));
+                        @endphp
 
-                            {{ $selectedProf?->user?->name ?? 'Professeur' }}
+                        {{ $selectedProf?->user?->name ?? 'Professeur' }}
 
-                        @else
+                    @else
 
-                            Tous les professeurs
+                        Tous les professeurs
 
-                        @endif
+                    @endif
 
-                    </span>
+                </span>
 
-                    <i class="fas fa-chevron-down text-xs text-gray-400 transition duration-200"
-                       :class="open ? 'rotate-180 text-blue-500' : ''"></i>
+                <i id="professeurIcon"
+                   class="fas fa-chevron-down text-xs text-slate-400 transition-transform duration-300">
+                </i>
 
-                </button>
+            </button>
 
-                {{-- OVERLAY --}}
-                <div x-show="open"
-                     x-transition.opacity
-                     class="fixed inset-0 z-40"
-                     @click="open = false">
-                </div>
+            {{-- MENU --}}
+            <div
+                id="professeurMenu"
+                class="hidden absolute top-full left-0 mt-2 w-full z-50
+                       bg-white border border-slate-200 rounded-xl
+                       shadow-xl overflow-hidden">
 
-                {{-- DROPDOWN --}}
-                <div x-show="open"
-                     x-transition
-                     class="absolute z-50 mt-2 w-full bg-white
-                            border border-gray-100 rounded-xl
-                            shadow-lg overflow-hidden">
+                <div class="max-h-72 overflow-y-auto">
 
-                    <div class="max-h-64 overflow-y-auto">
+                    {{-- TOUS --}}
+                    <a href="{{ route('admin.cours.index') }}"
+                       class="flex items-center gap-3 px-4 py-3 text-sm transition
+                              {{ !request('professeur_id')
+                                  ? 'bg-blue-50 text-blue-600 font-semibold'
+                                  : 'text-slate-700 hover:bg-slate-50' }}">
 
-                        {{-- TOUS --}}
-                        <a href="{{ route('admin.cours.index') }}"
-                           class="flex items-center gap-3 px-4 py-3 text-sm transition
-                                  {{ !request('professeur_id')
+                        <i class="fas fa-layer-group text-xs"></i>
+
+                        Tous les professeurs
+
+                    </a>
+
+                    @foreach($professeurs as $prof)
+
+                        <a href="{{ route('admin.cours.index', ['professeur_id' => $prof->id]) }}"
+                           class="flex items-center justify-between
+                                  px-4 py-3 text-sm transition
+                                  {{ request('professeur_id') == $prof->id
                                       ? 'bg-blue-50 text-blue-600 font-semibold'
-                                      : 'text-gray-700 hover:bg-gray-50' }}">
+                                      : 'text-slate-700 hover:bg-slate-50' }}">
 
-                            <i class="fas fa-layer-group text-xs"></i>
+                            <div class="flex items-center gap-3">
 
-                            Tous les professeurs
+                                <span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span>
+
+                                <span class="truncate">
+                                    {{ $prof->user->name }}
+                                </span>
+
+                            </div>
+
+                            @if(request('professeur_id') == $prof->id)
+                                <i class="fas fa-check text-xs"></i>
+                            @endif
 
                         </a>
 
-                        {{-- LISTE --}}
-                        @foreach($professeurs as $prof)
-
-                            <a href="{{ route('admin.cours.index', ['professeur_id' => $prof->id]) }}"
-                               class="flex items-center justify-between
-                                      px-4 py-3 text-sm transition
-                                      {{ request('professeur_id') == $prof->id
-                                          ? 'bg-blue-50 text-blue-600 font-semibold'
-                                          : 'text-gray-700 hover:bg-gray-50' }}">
-
-                                <div class="flex items-center gap-2">
-
-                                    <span class="w-2 h-2 rounded-full bg-blue-500"></span>
-
-                                    {{ $prof->user->name }}
-
-                                </div>
-
-                                @if(request('professeur_id') == $prof->id)
-                                    <i class="fas fa-check text-xs"></i>
-                                @endif
-
-                            </a>
-
-                        @endforeach
-
-                    </div>
+                    @endforeach
 
                 </div>
 
             </div>
 
-            {{-- AJOUT --}}
-            <a href="{{ route('admin.cours.create') }}"
-               class="h-11 px-5 bg-blue-600 hover:bg-blue-700
-                      text-white rounded-xl flex items-center
-                      justify-center gap-2 text-sm font-medium
-                      shadow-sm transition whitespace-nowrap">
-
-                <i class="fas fa-plus text-xs"></i>
-
-                Nouveau Cours
-
-            </a>
-
         </div>
 
+        {{-- BOUTON AJOUT --}}
+        <a href="{{ route('admin.cours.create') }}"
+           class="h-12 px-5 bg-blue-600 hover:bg-blue-700
+                  text-white rounded-xl flex items-center
+                  justify-center gap-2 text-sm font-medium
+                  shadow-sm transition whitespace-nowrap">
+
+            <i class="fas fa-plus text-xs"></i>
+
+            Nouveau Cours
+
+        </a>
+
     </div>
+
+</div>
 
     {{-- SUCCESS --}}
     @if(session('success'))
@@ -325,6 +323,32 @@
     </div>
 
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+
+    const btn = document.getElementById('professeurBtn');
+    const menu = document.getElementById('professeurMenu');
+    const icon = document.getElementById('professeurIcon');
+
+    btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+
+        menu.classList.toggle('hidden');
+        icon.classList.toggle('rotate-180');
+    });
+
+    menu.addEventListener('click', (e) => {
+        e.stopPropagation();
+    });
+
+    document.addEventListener('click', () => {
+        menu.classList.add('hidden');
+        icon.classList.remove('rotate-180');
+    });
+
+});
+</script>
 
 <script src="https://unpkg.com/alpinejs" defer></script>
 @endsection

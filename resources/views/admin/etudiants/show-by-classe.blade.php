@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', "Étudiants - $classe->nom - MonEcole")
+@section('title', "Étudiants - $classe->nom - E-School")
 
 @section('admin-content')
 <div class="max-w-7xl mx-auto px-4 py-5">
@@ -12,7 +12,7 @@
             <h1 class="text-2xl font-bold text-gray-800">
                 Étudiants de {{ $classe->nom }}
             </h1>
-           
+
 
             <div class="flex flex-wrap items-center gap-2 mt-2 text-sm text-gray-500">
 

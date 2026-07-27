@@ -44,7 +44,19 @@ public function emploiActif()
                 ->where('is_active', true);
 }
 
+// app/Models/Classe.php
 
+public function evaluations()
+{
+    return $this->hasManyThrough(
+        Evaluation::class,
+        Cours::class,
+        'classe_id',      // Clé étrangère dans cours
+        'cours_id',       // Clé étrangère dans evaluations
+        'id',             // Clé locale dans classe
+        'id'              // Clé locale dans cours
+    );
+}
 
 
 }

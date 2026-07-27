@@ -70,7 +70,11 @@
                     </h3>
 
                     <p class="text-sm text-slate-500 mt-1">
-                        {{ $emploi->description ?? 'Aucune description' }}
+                        @if($emploi->date)
+
+                        <p  class="text-sm text-slate-500 mt-1">Emploi du Temps du  {{ \Carbon\Carbon::parse($emploi->date)->format('d/m/Y') }}</p>
+
+                    @endif
                     </p>
                 </div>
 

@@ -11,6 +11,7 @@ class EmploiDuTemps extends Model
     protected $fillable = [
         'classe_id',
         'titre',
+        'date',
         'description',
         'is_active',
         'annee_academique_id',

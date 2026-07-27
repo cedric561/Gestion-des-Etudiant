@@ -18,80 +18,74 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->group(function () {
 
     Route::get('/dashboard', [App\Http\Controllers\Admin\DashboardController::class, 'index'])
          ->name('admin.dashboard');
-          // Import des étudiants
-Route::get('/etudiants/import', [App\Http\Controllers\Admin\EtudiantController::class, 'importForm'])
-     ->name('admin.etudiants.import.form');
 
-Route::post('/etudiants/import', [App\Http\Controllers\Admin\EtudiantController::class, 'import'])
-     ->name('admin.etudiants.import');
+    // Import des étudiants
+    Route::get('/etudiants/import', [App\Http\Controllers\Admin\EtudiantController::class, 'importForm'])
+         ->name('admin.etudiants.import.form');
 
+    Route::post('/etudiants/import', [App\Http\Controllers\Admin\EtudiantController::class, 'import'])
+         ->name('admin.etudiants.import');
 
-// Afficher le formulaire d'import
-Route::get('/admin/professeurs/import', [App\Http\Controllers\Admin\ProfesseurController::class, 'importForm'])
-     ->name('admin.professeurs.importForm');
+    // Afficher le formulaire d'import des professeurs
+    Route::get('/professeurs/import', [App\Http\Controllers\Admin\ProfesseurController::class, 'importForm'])
+         ->name('admin.professeurs.importForm');
 
-// Traiter le fichier importé
-Route::post('/admin/professeurs/import', [App\Http\Controllers\Admin\ProfesseurController::class, 'import'])
-     ->name('admin.professeurs.import');
+    // Traiter le fichier importé
+    Route::post('/professeurs/import', [App\Http\Controllers\Admin\ProfesseurController::class, 'import'])
+         ->name('admin.professeurs.import');
 
+    // Afficher le formulaire d'import des salles
+    Route::get('/salles/import', [App\Http\Controllers\Admin\SalleController::class, 'importForm'])
+         ->name('admin.salles.importForm');
 
-// Afficher le formulaire d'import des salles
-Route::get('/admin/salles/import', [App\Http\Controllers\Admin\SalleController::class, 'importForm'])
-     ->name('admin.salles.importForm');
+    // Traiter le fichier importé
+    Route::post('/salles/import', [App\Http\Controllers\Admin\SalleController::class, 'import'])
+         ->name('admin.salles.import');
 
-// Traiter le fichier importé
-Route::post('/admin/salles/import', [App\Http\Controllers\Admin\SalleController::class, 'import'])
-     ->name('admin.salles.import');
+    // Afficher le formulaire d'import des classes
+    Route::get('/classes/import', [App\Http\Controllers\Admin\ClasseController::class, 'importForm'])
+         ->name('admin.classes.importForm');
 
-
-// Afficher le formulaire d'import des classes
-Route::get('/admin/classes/import', [App\Http\Controllers\Admin\ClasseController::class, 'importForm'])
-     ->name('admin.classes.importForm');
-
-// Traiter le fichier importé
-Route::post('/admin/classes/import', [App\Http\Controllers\Admin\ClasseController::class, 'import'])
-     ->name('admin.classes.import');
+    // Traiter le fichier importé
+    Route::post('/classes/import', [App\Http\Controllers\Admin\ClasseController::class, 'import'])
+         ->name('admin.classes.import');
 
 
+    // ====================== EMPLOIS DU TEMPS ======================
+    Route::prefix('emplois')->name('admin.emplois.')->group(function () {
 
+        Route::get('/', [App\Http\Controllers\Admin\EmploiDuTempsController::class, 'index'])
+             ->name('index');                    // Liste des classes
 
+        // Création de couverture
+        Route::get('/couverture/create', [App\Http\Controllers\Admin\EmploiDuTempsController::class, 'couvertureCreate'])
+             ->name('couverture.create');
 
+        Route::post('/couverture', [App\Http\Controllers\Admin\EmploiDuTempsController::class, 'couvertureStore'])
+             ->name('couverture.store');
 
-// ====================== EMPLOIS DU TEMPS ======================
-Route::prefix('admin/emplois')->name('admin.emplois.')->group(function () {
+        // Création de créneau
+        Route::get('/create', [App\Http\Controllers\Admin\EmploiDuTempsController::class, 'create'])
+             ->name('create');
 
-    Route::get('/', [App\Http\Controllers\Admin\EmploiDuTempsController::class, 'index'])
-         ->name('index');                    // Liste des classes
+        Route::post('/', [App\Http\Controllers\Admin\EmploiDuTempsController::class, 'store'])
+             ->name('store');
 
-    // Création de couverture
-    Route::get('/couverture/create', [App\Http\Controllers\Admin\EmploiDuTempsController::class, 'couvertureCreate'])
-         ->name('couverture.create');
+        // Couverture d'une classe (liste des versions)
+        Route::get('/classe/{classe}', [App\Http\Controllers\Admin\EmploiDuTempsController::class, 'showByClasse'])
+             ->name('show-by-classe');
 
-    Route::post('/couverture', [App\Http\Controllers\Admin\EmploiDuTempsController::class, 'couvertureStore'])
-         ->name('couverture.store');
+        // Affichage détaillé du timetable
+        Route::get('/timetable/{emploi}', [App\Http\Controllers\Admin\EmploiDuTempsController::class, 'timetable'])
+             ->name('timetable');
 
-    // Création de créneau
-    Route::get('/create', [App\Http\Controllers\Admin\EmploiDuTempsController::class, 'create'])
-         ->name('create');
+        // Activation & Suppression
+        Route::post('/{emploi}/activate', [App\Http\Controllers\Admin\EmploiDuTempsController::class, 'activate'])
+             ->name('activate');
 
-    Route::post('/', [App\Http\Controllers\Admin\EmploiDuTempsController::class, 'store'])
-         ->name('store');
-
-    // Couverture d'une classe (liste des versions)
-    Route::get('/classe/{classe}', [App\Http\Controllers\Admin\EmploiDuTempsController::class, 'showByClasse'])
-         ->name('show-by-classe');
-
-    // Affichage détaillé du timetable
-    Route::get('/timetable/{emploi}', [App\Http\Controllers\Admin\EmploiDuTempsController::class, 'timetable'])
-         ->name('timetable');
-
-    // Activation & Suppression
-    Route::post('/{emploi}/activate', [App\Http\Controllers\Admin\EmploiDuTempsController::class, 'activate'])
-         ->name('activate');
-
-    Route::delete('/{emploi}', [App\Http\Controllers\Admin\EmploiDuTempsController::class, 'destroy'])
-         ->name('destroy');
-});
+        Route::delete('/{emploi}', [App\Http\Controllers\Admin\EmploiDuTempsController::class, 'destroy'])
+             ->name('destroy');
+    });
 
 
     // Années académiques
@@ -104,7 +98,11 @@ Route::prefix('admin/emplois')->name('admin.emplois.')->group(function () {
 
     // Ressources principales
     Route::resource('filieres', App\Http\Controllers\Admin\FiliereController::class)->names('admin.filieres');
-    Route::resource('classes', App\Http\Controllers\Admin\ClasseController::class)->names('admin.classes');
+
+    Route::resource('classes', App\Http\Controllers\Admin\ClasseController::class)
+         ->names('admin.classes')
+         ->parameters(['classes' => 'classe']); // ✅ correction : évite l'erreur UrlGenerationException
+
     Route::resource('professeurs', App\Http\Controllers\Admin\ProfesseurController::class)->names('admin.professeurs');
     Route::resource('matieres', App\Http\Controllers\Admin\MatiereController::class)->names('admin.matieres');
     Route::resource('salles', App\Http\Controllers\Admin\SalleController::class)->names('admin.salles');
@@ -136,16 +134,12 @@ Route::prefix('admin/emplois')->name('admin.emplois.')->group(function () {
     Route::get('/notes/classe/{classe}', [App\Http\Controllers\Admin\NoteController::class, 'notesByClasseAdmin'])
          ->name('admin.notes.show-by-classe');
 
-    // ====================== EMPLOIS DU TEMPS ======================
-    Route::resource('emplois', App\Http\Controllers\Admin\EmploiDuTempsController::class)
-     ->names('admin.emplois');
+    // Modification des créneaux
+    Route::get('/creneaux/{creneau}/edit', [App\Http\Controllers\Admin\EmploiDuTempsController::class, 'editCreneau'])
+         ->name('admin.creneaux.edit');
 
-    Route::get('/emplois', [App\Http\Controllers\Admin\EmploiDuTempsController::class, 'index'])
-         ->name('admin.emplois.index');
-    Route::get('/emplois/classe/{classe}', [App\Http\Controllers\Admin\EmploiDuTempsController::class, 'showByClasse'])
-         ->name('admin.emplois.by-classe');
-  
-
+    Route::put('/creneaux/{creneau}', [App\Http\Controllers\Admin\EmploiDuTempsController::class, 'updateCreneau'])
+         ->name('admin.creneaux.update');
 
 });
 
@@ -179,34 +173,36 @@ Route::prefix('professeur')->middleware(['auth', 'professeur'])->group(function 
     Route::put('/notes/{note}', [App\Http\Controllers\Admin\NoteController::class, 'updateForProf'])
          ->name('professeur.notes.update');
 
+    Route::get('/evaluations', [App\Http\Controllers\Admin\NoteController::class, 'mesEvaluations'])
+         ->name('professeur.evaluations.index');
 
+    Route::get('/evaluations/create', [App\Http\Controllers\Admin\NoteController::class, 'createEvaluation'])
+         ->name('professeur.evaluations.create');
 
+    Route::post('/evaluations', [App\Http\Controllers\Admin\NoteController::class, 'storeEvaluation'])
+         ->name('professeur.evaluations.store');
 
-        Route::get('/evaluations', [App\Http\Controllers\Admin\NoteController::class, 'mesEvaluations'])
-     ->name('professeur.evaluations.index');
+    Route::get('/notes/saisir', [App\Http\Controllers\Admin\NoteController::class, 'saisirNotes'])
+         ->name('professeur.notes.saisir');
 
-Route::get('/evaluations/create', [App\Http\Controllers\Admin\NoteController::class, 'createEvaluation'])
-     ->name('professeur.evaluations.create');
+    Route::get('/notes/evaluation/{evaluation}/saisir', [App\Http\Controllers\Admin\NoteController::class, 'createNoteForEvaluation'])
+         ->name('professeur.notes.create-for-evaluation');
 
-Route::post('/evaluations', [App\Http\Controllers\Admin\NoteController::class, 'storeEvaluation'])
-     ->name('professeur.evaluations.store');
-
-Route::get('/notes/saisir', [App\Http\Controllers\Admin\NoteController::class, 'saisirNotes'])
-     ->name('professeur.notes.saisir');
-
-Route::get('/notes/evaluation/{evaluation}/saisir', [App\Http\Controllers\Admin\NoteController::class, 'createNoteForEvaluation'])
-     ->name('professeur.notes.create-for-evaluation');
-
-Route::post('/notes/evaluation/{evaluation}', [App\Http\Controllers\Admin\NoteController::class, 'storeNoteForEvaluation'])
-     ->name('professeur.notes.store-for-evaluation');
+    Route::post('/notes/evaluation/{evaluation}', [App\Http\Controllers\Admin\NoteController::class, 'storeNoteForEvaluation'])
+         ->name('professeur.notes.store-for-evaluation');
 
     Route::get('/notes/evaluation/{evaluation}/show', [App\Http\Controllers\Admin\NoteController::class, 'showNotes'])
-     ->name('professeur.notes.show');
+         ->name('professeur.notes.show');
 
-     Route::patch('/evaluations/{evaluation}/publish', [App\Http\Controllers\Admin\NoteController::class, 'publishEvaluation'])
-     ->name('professeur.evaluations.publish');
+    Route::patch('/evaluations/{evaluation}/publish', [App\Http\Controllers\Admin\NoteController::class, 'publishEvaluation'])
+         ->name('professeur.evaluations.publish');
+
+    Route::delete('/evaluations/{evaluation}', [App\Http\Controllers\Admin\NoteController::class, 'destroyEvaluation'])
+         ->name('professeur.evaluations.destroy');
+
+    Route::put('/evaluations/{evaluation}/toggle-publish', [App\Http\Controllers\Admin\NoteController::class, 'togglePublish'])
+        ->name('professeur.evaluations.toggle-publish');
 });
-
 
 
 // ====================== ESPACE ÉTUDIANT ======================

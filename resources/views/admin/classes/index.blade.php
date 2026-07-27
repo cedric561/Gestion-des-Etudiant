@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', 'Gestion des Classes - MonEcole')
+@section('title', 'Gestion des Classes - E-School')
 
 @section('admin-content')
 

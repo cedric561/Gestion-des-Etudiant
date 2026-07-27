@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', 'Dashboard - EduGest')
+@section('title', 'Dashboard   E-School')
 
 @section('admin-content')
 <div class="max-w-7xl mx-auto px-4 py-6">
@@ -120,13 +120,25 @@
         <div class="lg:col-span-8 bg-white border border-gray-100
                     rounded-2xl shadow-sm p-6">
 
-            <h3 class="text-sm font-semibold text-gray-800 mb-4">
-                Évolution des inscriptions
-            </h3>
-
-            <div class="h-72">
-                <canvas id="barChart"></canvas>
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-sm font-semibold text-gray-800">
+                    Évolution des inscriptions
+                </h3>
+                <span class="text-xs text-gray-400">
+                    {{ $stats['annee_active']->libelle ?? '' }}
+                </span>
             </div>
+
+            @if(collect($evolutionInscriptions['data'] ?? [])->sum() > 0)
+                <div class="h-72">
+                    <canvas id="barChart"></canvas>
+                </div>
+            @else
+                <div class="h-72 flex flex-col items-center justify-center text-center">
+                    <i class="bi bi-bar-chart text-3xl text-gray-300 mb-2"></i>
+                    <p class="text-sm text-gray-500">Aucune inscription enregistrée pour le moment</p>
+                </div>
+            @endif
 
         </div>
 
@@ -188,15 +200,16 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 
 <script>
+@if(collect($evolutionInscriptions['data'] ?? [])->sum() > 0)
 const ctx = document.getElementById('barChart');
 
 new Chart(ctx, {
     type: 'bar',
     data: {
-        labels: ['Sept', 'Oct', 'Nov', 'Déc', 'Jan', 'Fév', 'Mars'],
+        labels: @json($evolutionInscriptions['labels']),
         datasets: [{
             label: 'Étudiants',
-            data: [4, 12, 18, 25, 31, 38, 45],
+            data: @json($evolutionInscriptions['data']),
             backgroundColor: '#3b82f6',
             borderRadius: 6,
         }]
@@ -205,14 +218,26 @@ new Chart(ctx, {
         responsive: true,
         maintainAspectRatio: false,
         plugins: {
-            legend: { display: false }
+            legend: { display: false },
+            tooltip: {
+                callbacks: {
+                    label: function(context) {
+                        return context.parsed.y + ' inscription(s)';
+                    }
+                }
+            }
         },
         scales: {
-            y: { beginAtZero: true, grid: { color: '#f3f4f6' } },
+            y: {
+                beginAtZero: true,
+                grid: { color: '#f3f4f6' },
+                ticks: { precision: 0 } // évite les décimales (0.5 étudiant n'existe pas)
+            },
             x: { grid: { display: false } }
         }
     }
 });
+@endif
 </script>
 
 @endsection

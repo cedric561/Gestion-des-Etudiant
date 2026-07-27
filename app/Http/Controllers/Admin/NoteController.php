@@ -172,27 +172,26 @@ class NoteController extends Controller
     /**
      * Mise à jour d'une note par le professeur
      */
-    public function updateForProf(Request $request, Note $note)
-    {
-        $professeur = auth()->user()->professeur;
+    // public function updateForProf(Request $request, Note $note)
+    // {
+    //     $professeur = auth()->user()->professeur;
 
-        if ($note->cours->professeur_id !== $professeur->id) {
-            abort(403, 'Action non autorisée.');
-        }
+    //     if ($note->cours->professeur_id !== $professeur->id) {
+    //         abort(403, 'Action non autorisée.');
+    //     }
 
-        $request->validate([
-            'cours_id'    => 'required|exists:cours,id',
-            'etudiant_id' => 'required|exists:etudiants,id',
-            'type'        => 'required|string|max:100',
-            'note'        => 'required|numeric|min:0|max:20',
-            'semestre'    => 'required|in:Semestre 1,Semestre 2',
-        ]);
+    //     $request->validate([
+    //         'cours_id'    => 'required|exists:cours,id',
+    //         'etudiant_id' => 'required|exists:etudiants,id',
+    //         'type'        => 'required|string|max:100',
+    //         'note'        => 'required|numeric|min:0|max:20',
+    //     ]);
 
-        $note->update($request->only(['cours_id', 'etudiant_id', 'type', 'note', 'semestre']));
+    //     $note->update($request->only(['cours_id', 'etudiant_id', 'type', 'note', 'semestre']));
 
-        return redirect()->route('professeur.notes.index')
-                         ->with('success', 'Note mise à jour avec succès.');
-    }
+    //     return redirect()->route('professeur.notes.index')
+    //                      ->with('success', 'Note mise à jour avec succès.');
+    // }
 
     /**
      * Suppression d'une note par le professeur
@@ -222,6 +221,7 @@ public function mesEvaluations()
 {
     $professeur = auth()->user()->professeur;
 
+    // Récupérer les évaluations du professeur
     $evaluations = Evaluation::with(['cours.matiere', 'cours.classe'])
         ->whereHas('cours', function ($query) use ($professeur) {
             $query->where('professeur_id', $professeur->id);
@@ -229,8 +229,36 @@ public function mesEvaluations()
         ->orderBy('date_evaluation', 'desc')
         ->get();
 
-    return view('professeur.evaluations.index', compact('evaluations'));
+    // Récupérer les classes où le professeur enseigne (pour le filtre)
+    $classes = Classe::whereHas('cours', function ($query) use ($professeur) {
+            $query->where('professeur_id', $professeur->id);
+        })
+        ->with('filiere')
+        ->get();
+
+    return view('professeur.evaluations.index', compact('evaluations', 'classes'));
 }
+
+/**
+ * Supprimer une évaluation (Professeur)
+ */
+public function destroyEvaluation(Evaluation $evaluation)
+{
+    $professeur = auth()->user()->professeur;
+
+    // Sécurité : seul le professeur qui a créé l'évaluation peut la supprimer
+    if ($evaluation->cours->professeur_id !== $professeur->id) {
+        abort(403, 'Vous ne pouvez pas supprimer cette évaluation.');
+    }
+
+    $evaluation->delete();
+
+    return back()->with('success', 'Évaluation supprimée avec succès.');
+}
+
+
+
+
 
 /**
  * Formulaire de création d'une évaluation
@@ -252,28 +280,30 @@ public function createEvaluation()
 public function storeEvaluation(Request $request)
 {
     $request->validate([
-        'cours_id'         => 'required|exists:cours,id',
-        'titre'            => 'required|string|max:255',
-        'type'             => 'required|string|max:100',
-        'date_evaluation'  => 'required|date',
-        'semestre'         => 'required|in:Semestre 1,Semestre 2',
-        'coefficient'      => 'required|numeric|min:0.5|max:5',
+        'cours_id'       => 'required|exists:cours,id',
+        'titre'          => 'required|string|max:255',
+        'type'           => 'required|string|max:100',
+        'date_evaluation'=> 'required|date',
+        'semestre'       => 'required|in:Semestre 1,Semestre 2',
+        'coefficient'    => 'required|numeric|min:0.5|max:5',
     ]);
 
-    Evaluation::create([
-        'cours_id'         => $request->cours_id,
-        'titre'            => $request->titre,
-        'type'             => $request->type,
-        'date_evaluation'  => $request->date_evaluation,
-        'semestre'         => $request->semestre,
-        'coefficient'      => $request->coefficient,
-        'is_published'     => false,
+    $evaluation = Evaluation::create([
+        'cours_id'        => $request->cours_id,
+        'titre'           => $request->titre,
+        'type'            => $request->type,
+        'date_evaluation' => $request->date_evaluation,
+        'semestre'        => $request->semestre,
+        'coefficient'     => $request->coefficient,
+        'is_published'    => false,
     ]);
 
-    return redirect()->route('professeur.evaluations.index')
+    // Récupérer la classe à partir du cours
+    $classe = $evaluation->cours->classe;
+
+    return redirect()->route('professeur.etudiants.show-by-classe', $classe)
                      ->with('success', 'Évaluation créée avec succès.');
 }
-
 
 /**
  * Liste des évaluations pour saisir les notes
@@ -371,6 +401,28 @@ public function showNotes(Evaluation $evaluation)
     return view('professeur.notes.show', compact('evaluation', 'notes'));
 }
 
+
+/**
+ * Toggle Publier / Dépublier une évaluation
+ */
+public function togglePublish(Evaluation $evaluation)
+{
+    $professeur = auth()->user()->professeur;
+
+    // Sécurité : seul le créateur peut modifier le statut
+    if ($evaluation->cours->professeur_id !== $professeur->id) {
+        abort(403, 'Action non autorisée.');
+    }
+
+    $evaluation->update([
+        'is_published' => !$evaluation->is_published
+    ]);
+
+    $status = $evaluation->is_published ? 'publiée' : 'dépubliée';
+
+    return back()->with('success', "L'évaluation a été {$status} avec succès.");
+}
+
 /**
  * Publier / Dépublier une évaluation
  */
@@ -434,5 +486,22 @@ public function mesNotesParSemestre($semestre)
     $moyenneGenerale = $notes->avg('note');
 
     return view('etudiant.notes.par-semestre', compact('notes', 'semestre', 'moyenneGenerale'));
+}
+
+
+
+public function updateForProf(Request $request, Note $note)
+{
+    $validated = $request->validate([
+        'etudiant_id' => ['required', 'exists:etudiants,id'],
+        'note' => ['required', 'numeric', 'min:0', 'max:20'],
+        'commentaire' => ['nullable', 'string', 'max:1000'],
+    ]);
+
+    $note->update($validated);
+
+    return redirect()
+        ->route('professeur.notes.edit', $note->evaluation_id)
+        ->with('success', 'La note a été mise à jour avec succès.');
 }
 }

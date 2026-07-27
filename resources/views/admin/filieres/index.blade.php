@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', 'Filières - MonEcole')
+@section('title', 'Filières - E-School')
 
 @section('admin-content')
 <div class="max-w-7xl mx-auto px-4 py-5">

@@ -59,27 +59,34 @@ class EmploiDuTempsController extends Controller
         return view('admin.emplois.couverture-create', compact('classes'));
     }
 
-    public function couvertureStore(Request $request)
-    {
-        $request->validate([
-            'classe_id'   => 'required|exists:classes,id',
-            'titre'       => 'required|string|max:255',
-            'description' => 'nullable|string',
-        ]);
+   public function couvertureStore(Request $request)
+{
+    $request->validate([
+        'classe_id' => 'required|exists:classes,id',
+        'date'      => 'required|date',
+    ]);
 
-        $anneeActive = AnneeAcademique::where('active', true)->first();
+    $anneeActive = AnneeAcademique::where('active', true)->first();
 
-        EmploiDuTemps::create([
-            'classe_id'           => $request->classe_id,
-            'titre'               => $request->titre,
-            'description'         => $request->description,
-            'is_active'           => false,
-            'annee_academique_id' => $anneeActive?->id,
-        ]);
+    // Compter le nombre de couvertures pour cette classe
+    $count = EmploiDuTemps::where('classe_id', $request->classe_id)
+                          ->where('annee_academique_id', $anneeActive?->id)
+                          ->count();
 
-        return redirect()->route('admin.emplois.show-by-classe', $request->classe_id)
-                         ->with('success', 'Couverture créée avec succès !');
-    }
+    $titre = "Semaine " . ($count + 1);
+
+    EmploiDuTemps::create([
+        'classe_id'           => $request->classe_id,
+        'titre'               => $titre,
+        'date'                => $request->date,
+        'description'         => null,
+        'is_active'           => false,
+        'annee_academique_id' => $anneeActive?->id,
+    ]);
+
+    return redirect()->route('admin.emplois.show-by-classe', $request->classe_id)
+                     ->with('success', 'Couverture "' . $titre . '" créée avec succès !');
+}
 
 
 public function create()
@@ -219,6 +226,44 @@ public function store(Request $request)
     } catch (\Exception $e) {
         return back()->with('error', '❌ Erreur : ' . $e->getMessage());
     }
+}
+
+
+
+// Afficher le formulaire de modification
+public function editCreneau(Creneau $creneau)
+{
+    $matieres = Matiere::all();
+    $professeurs = Professeur::with('user')->get();
+    $salles = Salle::all();
+    $jours = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
+
+    return view('admin.emplois.creneau-edit', compact('creneau', 'matieres', 'professeurs', 'salles', 'jours'));
+}
+
+public function updateCreneau(Request $request, Creneau $creneau)
+{
+    $request->validate([
+        'matiere_id'    => 'required|exists:matieres,id',
+        'professeur_id' => 'required|exists:professeurs,id',
+        'salle_id'      => 'required|exists:salles,id',
+        'jour'          => 'required|in:Lundi,Mardi,Mercredi,Jeudi,Vendredi,Samedi',
+        'heure_debut'   => 'required|date_format:H:i',
+        'heure_fin'     => 'required|date_format:H:i|after:heure_debut',
+    ]);
+
+    $creneau->update([
+        'matiere_id'    => $request->matiere_id,
+        'professeur_id' => $request->professeur_id,
+        'salle_id'      => $request->salle_id,
+        'jour'          => $request->jour,
+        'heure_debut'   => $request->heure_debut,
+        'heure_fin'     => $request->heure_fin,
+    ]);
+
+    return redirect()
+        ->route('admin.emplois.timetable', $creneau->emploi_du_temps_id)
+        ->with('success', '✅ Créneau modifié avec succès !');
 }
 
 

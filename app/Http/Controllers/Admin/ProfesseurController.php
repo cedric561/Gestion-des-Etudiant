@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Models\Etudiant;
 use App\Models\Creneau;
 use App\Models\Evaluation;
+use App\Models\Note;
 use App\Models\Cours;
 use App\Models\EmploiDuTemps;
 use App\Models\AnneeAcademique;
@@ -55,12 +56,30 @@ class ProfesseurController extends Controller
         abort(403, 'Vous n\'enseignez pas dans cette classe.');
     }
 
+    $notes = Note::with(['etudiant.user', 'evaluation'])
+             ->whereHas('evaluation.cours', function($q) use ($classe) {
+                 $q->where('classe_id', $classe->id);
+             })
+             ->get();
+
     $etudiants = Etudiant::with(['user', 'filiere'])
         ->where('classe_id', $classe->id)
         ->latest()
         ->paginate(20);
 
-    return view('professeur.etudiants.show-by-classe', compact('classe', 'etudiants'));
+
+        $evaluations = Evaluation::whereHas('cours', function($query) use ($classe) {
+        $query->where('classe_id', $classe->id);
+    })
+    ->with(['cours.matiere'])
+    ->latest()
+    ->get();
+
+    $cours = Cours::with(['matiere', 'classe'])
+    ->where('classe_id', $classe->id)
+    ->get();
+
+    return view('professeur.etudiants.show-by-classe', compact('classe', 'etudiants','evaluations','cours','notes'));
 }
 
 
@@ -200,7 +219,7 @@ public function dashboard()
         'emplois',
         'evaluations',
         'totalEtudiants',
-        
+
     ));
 }
 
